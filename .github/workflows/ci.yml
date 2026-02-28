@@ -9,22 +9,25 @@ jobs:
   frontend:
     name: Frontend
     runs-on: ubuntu-latest
+    env:
+      CI: "true"
     defaults:
       run:
-        working-directory: deskpulse/client
+        working-directory: client
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: "9"
+          run_install: false
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: "20"
           cache: "pnpm"
-          cache-dependency-path: deskpulse/client/pnpm-lock.yaml
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: "9"
+          cache-dependency-path: client/pnpm-lock.yaml
       - name: Install deps
         run: pnpm install --frozen-lockfile
       - name: Lint
@@ -37,7 +40,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: deskpulse/server
+        working-directory: server
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -46,7 +49,7 @@ jobs:
         with:
           python-version: "3.11"
           cache: "pip"
-          cache-dependency-path: deskpulse/server/pyproject.toml
+          cache-dependency-path: server/pyproject.toml
       - name: Install deps
         run: |
           python -m pip install --upgrade pip
@@ -58,7 +61,7 @@ jobs:
       - name: Type Check
         run: mypy .
       - name: Import Lint
-        run: importlinter check
+        run: import-linter lint --config importlinter.cfg
       - name: Unit Tests
         run: pytest tests/unit
       - name: Integration Tests
