@@ -4,48 +4,31 @@ from datetime import datetime, timedelta, timezone
 
 from sqlalchemy.orm import Session
 
-from app.core.enums import Category, Role, TicketStatus
+from app.core.enums import Category, TicketStatus
 from app.db.models import Ticket, User
 from app.db.seed.seed_holidays import seed_holidays
 from app.db.seed.seed_sla_policies import seed_sla_policies
 from app.db.session import SessionLocal
+from app.services import ad_client
 from app.services import sla as sla_service
+from app.services.users import upsert_user_from_ad
 
-ROLE_CYCLE = [Role.EMPLOYEE, Role.SUPPORT_AGENT, Role.TEAM_LEAD, Role.IT_ADMIN]
 CATEGORY_CYCLE = [Category.HARDWARE, Category.SOFTWARE, Category.NETWORK, Category.ACCESS]
 
 
-def seed_users(db: Session, count: int = 100) -> None:
-    existing = {row[0] for row in db.query(User.employee_id).all()}
-    created = 0
-
+def seed_users_from_ad(db: Session, count: int = 50) -> None:
     for i in range(1, count + 1):
         employee_id = f"EMP-{i:04d}"
-        if employee_id in existing:
+        try:
+            ad_user = ad_client.get_user(employee_id)
+        except ad_client.AdUserNotFoundError:
             continue
-
-        role = ROLE_CYCLE[(i - 1) % len(ROLE_CYCLE)]
-        first_name = f"User{i}"
-        last_name = f"Test{i}"
-        email = f"user{i:04d}@example.com"
-        department = f"Dept{(i % 10) + 1}"
-        manager_id = None if i <= 5 else ((i - 1) % 5) + 1
-
-        user = User(
-            employee_id=employee_id,
-            first_name=first_name,
-            last_name=last_name,
-            email=email,
-            department=department,
-            manager_id=manager_id,
-            role=role,
-            is_active=True,
-        )
-        db.add(user)
-        created += 1
-
-    if created:
-        db.commit()
+        user = upsert_user_from_ad(db, ad_user)
+        if user.manager_id is None and ad_user.manager_employee_id:
+            manager = db.query(User).filter(User.employee_id == ad_user.manager_employee_id).first()
+            if manager is not None:
+                user.manager_id = manager.id
+                db.commit()
 
 
 def _next_ticket_number(db: Session) -> str:
@@ -97,7 +80,7 @@ def main() -> None:
     try:
         seed_holidays(db)
         seed_sla_policies(db)
-        seed_users(db, count=100)
+        seed_users_from_ad(db, count=50)
         seed_tickets(db, count=20)
     finally:
         db.close()

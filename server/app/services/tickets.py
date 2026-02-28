@@ -8,6 +8,8 @@ from sqlalchemy.orm import Session
 from app.core.enums import Category, Priority, TicketStatus
 from app.core.schemas import TicketMessageCreate
 from app.db.models import Ticket, TicketAssignment, TicketMessage
+from app.services import ad_client
+from app.services.users import upsert_user_from_ad
 from app.services import sla as sla_service
 
 
@@ -98,19 +100,21 @@ def compute_breach_flags(ticket: Ticket, now: datetime) -> dict[str, bool]:
 
 def create_ticket(
     db: Session,
-    requester_id: int,
+    employee_id: str,
     category: Category,
     subject: str,
     description: str,
     assigned_agent_id: int | None = None,
 ) -> Ticket:
     now = datetime.now(timezone.utc)
+    ad_user = ad_client.get_user(employee_id)
+    requester = upsert_user_from_ad(db, ad_user)
     priority = sla_service.map_priority(category)
     due_response_at, due_resolution_at = sla_service.compute_due_dates(db, now, priority)
 
     ticket = Ticket(
         ticket_number=_next_ticket_number(db),
-        requester_id=requester_id,
+        requester_id=requester.id,
         category=category,
         priority=priority,
         status=TicketStatus.OPEN,
@@ -129,7 +133,7 @@ def create_ticket(
         assignment = TicketAssignment(
             ticket_id=ticket.id,
             assigned_to=assigned_agent_id,
-            assigned_by=requester_id,
+            assigned_by=requester.id,
             assigned_at=now,
         )
         db.add(assignment)

@@ -56,7 +56,7 @@ def test_sla_policy_create_valid() -> None:
 
 def test_ticket_create_valid() -> None:
     model = TicketCreate(
-        requester_id=1,
+        employee_id="EMP-0001",
         category=Category.SOFTWARE,
         subject="Cannot login",
         description="SSO fails",

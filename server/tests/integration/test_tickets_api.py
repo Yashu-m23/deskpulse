@@ -6,6 +6,7 @@ import pytest
 from sqlalchemy.orm import Session
 
 from app.core.enums import Category, Priority, Role, TicketStatus
+from app.services import ad_client
 from app.db.models import SlaPolicy, Ticket, User
 
 
@@ -47,12 +48,26 @@ def _seed_policies(db_session: Session) -> None:
 
 
 @pytest.mark.anyio
-async def test_create_ticket_auto_priority(client, db_session: Session) -> None:
-    requester_id, _ = _seed_users(db_session)
+async def test_create_ticket_auto_priority(monkeypatch, client, db_session: Session) -> None:
     _seed_policies(db_session)
 
+    dummy = ad_client.AdUser(
+        employee_id="EMP-0001",
+        first_name="Ava",
+        last_name="Ng",
+        email="ava@example.com",
+        department="IT",
+        manager_employee_id=None,
+        is_active=True,
+    )
+
+    def fake_get_user(employee_id: str):
+        return dummy
+
+    monkeypatch.setattr(ad_client, "get_user", fake_get_user)
+
     payload = {
-        "requester_id": requester_id,
+        "employee_id": "EMP-0001",
         "category": Category.SOFTWARE.value,
         "subject": "VPN down",
         "description": "VPN fails to connect",
