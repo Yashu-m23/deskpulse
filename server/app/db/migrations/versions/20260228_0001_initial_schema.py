@@ -113,7 +113,10 @@ def upgrade() -> None:
     op.create_index(
         op.f("ix_tickets_assigned_agent_id"), "tickets", ["assigned_agent_id"], unique=False
     )
+    op.create_index(op.f("ix_tickets_category"), "tickets", ["category"], unique=False)
+    op.create_index(op.f("ix_tickets_priority"), "tickets", ["priority"], unique=False)
     op.create_index(op.f("ix_tickets_requester_id"), "tickets", ["requester_id"], unique=False)
+    op.create_index(op.f("ix_tickets_status"), "tickets", ["status"], unique=False)
     op.create_index(op.f("ix_tickets_ticket_number"), "tickets", ["ticket_number"], unique=True)
 
     op.create_table(
@@ -257,10 +260,29 @@ def upgrade() -> None:
         sa.ForeignKeyConstraint(["submitted_by"], ["users.id"]),
         sa.ForeignKeyConstraint(["ticket_id"], ["tickets.id"]),
         sa.PrimaryKeyConstraint("ticket_id"),
+        sa.CheckConstraint("rating >= 1 AND rating <= 5", name="ck_ticket_satisfaction_rating"),
     )
+
+    op.create_table(
+        "holidays",
+        sa.Column("id", sa.Integer(), autoincrement=True, nullable=False),
+        sa.Column("date", sa.Date(), nullable=False),
+        sa.Column("name", sa.String(length=255), nullable=False),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("CURRENT_TIMESTAMP"),
+            nullable=False,
+        ),
+        sa.PrimaryKeyConstraint("id"),
+        sa.UniqueConstraint("date"),
+    )
+    op.create_index(op.f("ix_holidays_date"), "holidays", ["date"], unique=True)
 
 
 def downgrade() -> None:
+    op.drop_index(op.f("ix_holidays_date"), table_name="holidays")
+    op.drop_table("holidays")
     op.drop_table("ticket_satisfaction")
     op.drop_table("kb_articles")
     op.drop_index(op.f("ix_asset_assignments_asset_id"), table_name="asset_assignments")
@@ -273,7 +295,10 @@ def downgrade() -> None:
     op.drop_index(op.f("ix_ticket_messages_ticket_id"), table_name="ticket_messages")
     op.drop_table("ticket_messages")
     op.drop_index(op.f("ix_tickets_ticket_number"), table_name="tickets")
+    op.drop_index(op.f("ix_tickets_status"), table_name="tickets")
     op.drop_index(op.f("ix_tickets_requester_id"), table_name="tickets")
+    op.drop_index(op.f("ix_tickets_priority"), table_name="tickets")
+    op.drop_index(op.f("ix_tickets_category"), table_name="tickets")
     op.drop_index(op.f("ix_tickets_assigned_agent_id"), table_name="tickets")
     op.drop_table("tickets")
     op.drop_table("sla_policies")

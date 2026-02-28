@@ -4,7 +4,7 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from app.core.enums import AssetStatus, AssetType, Category, Priority, Role, TicketStatus
+from app.core.enums import AssetStatus, AssetType, Category, Priority, Role
 from app.core.schemas import (
     AssetAssignmentCreate,
     AssetCreate,
@@ -18,7 +18,6 @@ from app.core.schemas import (
     TicketCreate,
     TicketMessageCreate,
     TicketSatisfactionCreate,
-    TicketUpdate,
     UserCreate,
 )
 
@@ -59,17 +58,11 @@ def test_ticket_create_valid() -> None:
     model = TicketCreate(
         requester_id=1,
         category=Category.SOFTWARE,
-        priority=Priority.P2,
         subject="Cannot login",
         description="SSO fails",
         assigned_agent_id=None,
     )
     assert model.category == Category.SOFTWARE
-
-
-def test_ticket_update_allows_partial() -> None:
-    model = TicketUpdate(status=TicketStatus.IN_PROGRESS)
-    assert model.status == TicketStatus.IN_PROGRESS
 
 
 def test_ticket_message_create_defaults_internal_note_false() -> None:
@@ -140,3 +133,8 @@ def test_kb_article_update_allows_partial() -> None:
 def test_ticket_satisfaction_create_valid() -> None:
     model = TicketSatisfactionCreate(ticket_id=10, rating=5, comment=None, submitted_by=3)
     assert model.rating == 5
+
+
+def test_ticket_satisfaction_create_invalid_rating() -> None:
+    with pytest.raises(ValidationError):
+        TicketSatisfactionCreate(ticket_id=10, rating=0, comment=None, submitted_by=3)

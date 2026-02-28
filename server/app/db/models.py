@@ -1,8 +1,19 @@
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 
-from sqlalchemy import Boolean, DateTime, Enum as SAEnum, ForeignKey, Integer, String, Text, func
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    Date,
+    DateTime,
+    Enum as SAEnum,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    func,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.enums import AssetStatus, AssetType, Category, Priority, Role, TicketStatus
@@ -54,9 +65,9 @@ class Ticket(Base):
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     ticket_number: Mapped[str] = mapped_column(String(50), unique=True, index=True, nullable=False)
     requester_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
-    category: Mapped[Category] = mapped_column(CATEGORY_ENUM, nullable=False)
-    priority: Mapped[Priority] = mapped_column(PRIORITY_ENUM, nullable=False)
-    status: Mapped[TicketStatus] = mapped_column(TICKET_STATUS_ENUM, nullable=False)
+    category: Mapped[Category] = mapped_column(CATEGORY_ENUM, nullable=False, index=True)
+    priority: Mapped[Priority] = mapped_column(PRIORITY_ENUM, nullable=False, index=True)
+    status: Mapped[TicketStatus] = mapped_column(TICKET_STATUS_ENUM, nullable=False, index=True)
     assigned_agent_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     subject: Mapped[str] = mapped_column(String(255), nullable=False)
     description: Mapped[str] = mapped_column(Text, nullable=False)
@@ -162,11 +173,25 @@ class KbArticle(Base):
 
 class TicketSatisfaction(Base):
     __tablename__ = "ticket_satisfaction"
+    __table_args__ = (
+        CheckConstraint("rating >= 1 AND rating <= 5", name="ck_ticket_satisfaction_rating"),
+    )
 
     ticket_id: Mapped[int] = mapped_column(ForeignKey("tickets.id"), primary_key=True)
     rating: Mapped[int] = mapped_column(Integer, nullable=False)
     comment: Mapped[str | None] = mapped_column(Text, nullable=True)
     submitted_by: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
     submitted_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+
+class Holiday(Base):
+    __tablename__ = "holidays"
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    date: Mapped[date] = mapped_column(Date, nullable=False, unique=True, index=True)
+    name: Mapped[str] = mapped_column(String(255), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
