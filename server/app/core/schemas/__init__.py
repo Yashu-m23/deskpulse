@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.core.enums import AssetStatus, AssetType, Category, Priority, Role, TicketStatus
 
@@ -238,7 +239,7 @@ class KbArticleRead(BaseModel):
 
 class TicketSatisfactionCreate(BaseModel):
     ticket_id: int
-    rating: int
+    rating: Annotated[int, Field(ge=1, le=5)]
     comment: str | None = None
     submitted_by: int
 

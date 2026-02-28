@@ -2,7 +2,17 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, Enum as SAEnum, ForeignKey, Integer, String, Text, func
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    Enum as SAEnum,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    func,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.enums import AssetStatus, AssetType, Category, Priority, Role, TicketStatus
@@ -162,6 +172,9 @@ class KbArticle(Base):
 
 class TicketSatisfaction(Base):
     __tablename__ = "ticket_satisfaction"
+    __table_args__ = (
+        CheckConstraint("rating >= 1 AND rating <= 5", name="ck_ticket_satisfaction_rating"),
+    )
 
     ticket_id: Mapped[int] = mapped_column(ForeignKey("tickets.id"), primary_key=True)
     rating: Mapped[int] = mapped_column(Integer, nullable=False)

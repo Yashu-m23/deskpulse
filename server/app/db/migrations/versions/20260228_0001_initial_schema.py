@@ -257,6 +257,7 @@ def upgrade() -> None:
         sa.ForeignKeyConstraint(["submitted_by"], ["users.id"]),
         sa.ForeignKeyConstraint(["ticket_id"], ["tickets.id"]),
         sa.PrimaryKeyConstraint("ticket_id"),
+        sa.CheckConstraint("rating >= 1 AND rating <= 5", name="ck_ticket_satisfaction_rating"),
     )
 
 
