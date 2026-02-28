@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     app_secret_key: str = "change-me"
     database_url: str = "sqlite:///./local.db"
     cors_origins: str = "http://localhost:5173"
+    mock_ad_base_url: str = "http://localhost:8001"
 
     @property
     def cors_origins_list(self) -> list[str]:

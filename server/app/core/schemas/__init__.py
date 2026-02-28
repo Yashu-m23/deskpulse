@@ -61,7 +61,7 @@ class SlaPolicyRead(BaseModel):
 
 
 class TicketCreate(BaseModel):
-    requester_id: int
+    employee_id: str
     category: Category
     subject: str
     description: str

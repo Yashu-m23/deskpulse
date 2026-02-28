@@ -17,7 +17,7 @@ from app.core.schemas import (
     TicketUpdateStatus,
 )
 from app.db.session import get_db
-from app.services import tickets as ticket_service
+from app.services import ad_client, tickets as ticket_service
 
 router = APIRouter(tags=["tickets"], prefix="/tickets")
 
@@ -31,14 +31,19 @@ def _ticket_response(ticket) -> dict:
 
 @router.post("", response_model=TicketRead)
 def create_ticket(payload: TicketCreate, db: Session = Depends(get_db)) -> TicketRead:
-    ticket = ticket_service.create_ticket(
-        db,
-        requester_id=payload.requester_id,
-        category=payload.category,
-        subject=payload.subject,
-        description=payload.description,
-        assigned_agent_id=payload.assigned_agent_id,
-    )
+    try:
+        ticket = ticket_service.create_ticket(
+            db,
+            employee_id=payload.employee_id,
+            category=payload.category,
+            subject=payload.subject,
+            description=payload.description,
+            assigned_agent_id=payload.assigned_agent_id,
+        )
+    except ad_client.AdUserNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except ad_client.AdServiceUnavailableError as exc:
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
     return TicketRead(**_ticket_response(ticket))
 
 
