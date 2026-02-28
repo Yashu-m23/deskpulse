@@ -68,6 +68,17 @@ assigned_by (FK users.id)
 assigned_at  
 unassigned_at (nullable)  
 
+## On-Call Shifts
+
+on_call_shifts
+--------------
+id (PK)  
+agent_id (FK users.id)  
+team_lead_id (FK users.id, nullable)  
+starts_at  
+ends_at  
+created_at  
+
 ## Assets
 
 assets
@@ -99,6 +110,8 @@ id (PK)
 title  
 content  
 category ENUM (HARDWARE, SOFTWARE, NETWORK, ACCESS)  
+search_keywords (nullable)  
+search_vector (nullable)  
 is_published  
 created_by (FK users.id)  
 created_at  
@@ -111,4 +124,5 @@ ticket_satisfaction
 ticket_id (PK, FK tickets.id)  
 rating (1–5)  
 comment (nullable)  
+submitted_by (FK users.id)  
 submitted_at  

@@ -1,8 +1,9 @@
-from fastapi.testclient import TestClient
+import pytest
 
 
-def test_healthcheck_returns_ok_or_degraded(client: TestClient) -> None:
-    response = client.get("/health")
+@pytest.mark.anyio
+async def test_healthcheck_returns_ok_or_degraded(client) -> None:
+    response = await client.get("/health")
     assert response.status_code in {200, 503}
 
     payload = response.json()
