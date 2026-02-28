@@ -1,0 +1,127 @@
+from __future__ import annotations
+
+from datetime import datetime, timezone
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.orm import Session
+
+from app.core.enums import Category, Priority, TicketStatus
+from app.core.schemas import (
+    TicketAssign,
+    TicketCreate,
+    TicketListResponse,
+    TicketMessageCreate,
+    TicketMessageListResponse,
+    TicketMessageRead,
+    TicketRead,
+    TicketUpdateStatus,
+)
+from app.db.session import get_db
+from app.services import ad_client, tickets as ticket_service
+
+router = APIRouter(tags=["tickets"], prefix="/tickets")
+
+
+def _ticket_response(ticket) -> dict:
+    response = TicketRead.model_validate(ticket).model_dump()
+    flags = ticket_service.compute_breach_flags(ticket, datetime.now(timezone.utc))
+    response.update(flags)
+    return response
+
+
+@router.post("", response_model=TicketRead)
+def create_ticket(payload: TicketCreate, db: Session = Depends(get_db)) -> TicketRead:
+    try:
+        ticket = ticket_service.create_ticket(
+            db,
+            employee_id=payload.employee_id,
+            category=payload.category,
+            subject=payload.subject,
+            description=payload.description,
+            assigned_agent_id=payload.assigned_agent_id,
+        )
+    except ad_client.AdUserNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except ad_client.AdServiceUnavailableError as exc:
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
+    return TicketRead(**_ticket_response(ticket))
+
+
+@router.get("", response_model=TicketListResponse)
+def list_tickets(
+    status: TicketStatus | None = None,
+    priority: Priority | None = None,
+    category: Category | None = None,
+    requester_id: int | None = None,
+    assigned_agent_id: int | None = None,
+    db: Session = Depends(get_db),
+) -> TicketListResponse:
+    tickets = ticket_service.list_tickets(
+        db,
+        status=status,
+        priority=priority,
+        category=category,
+        requester_id=requester_id,
+        assigned_agent_id=assigned_agent_id,
+    )
+    items = [TicketRead(**_ticket_response(ticket)) for ticket in tickets]
+    return TicketListResponse(items=items, total=len(items))
+
+
+@router.get("/{ticket_id}", response_model=TicketRead)
+def get_ticket(ticket_id: int, db: Session = Depends(get_db)) -> TicketRead:
+    try:
+        ticket = ticket_service.get_ticket(db, ticket_id)
+    except ticket_service.TicketNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    return TicketRead(**_ticket_response(ticket))
+
+
+@router.post("/{ticket_id}/assign", response_model=TicketRead)
+def assign_ticket(
+    ticket_id: int, payload: TicketAssign, db: Session = Depends(get_db)
+) -> TicketRead:
+    try:
+        ticket = ticket_service.assign_ticket(
+            db,
+            ticket_id=ticket_id,
+            assigned_agent_id=payload.assigned_agent_id,
+            assigned_by=payload.assigned_by,
+        )
+    except ticket_service.TicketNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    return TicketRead(**_ticket_response(ticket))
+
+
+@router.post("/{ticket_id}/status", response_model=TicketRead)
+def update_status(
+    ticket_id: int, payload: TicketUpdateStatus, db: Session = Depends(get_db)
+) -> TicketRead:
+    try:
+        ticket = ticket_service.update_status(db, ticket_id, payload.status)
+    except ticket_service.InvalidTransitionError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    except ticket_service.TicketNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    return TicketRead(**_ticket_response(ticket))
+
+
+@router.post("/{ticket_id}/messages", response_model=TicketMessageRead)
+def add_message(
+    ticket_id: int, payload: TicketMessageCreate, db: Session = Depends(get_db)
+) -> TicketMessageRead:
+    try:
+        message = ticket_service.add_message(db, ticket_id, payload)
+    except ticket_service.TicketNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    return TicketMessageRead.model_validate(message)
+
+
+@router.get("/{ticket_id}/messages")
+def list_messages(ticket_id: int, db: Session = Depends(get_db)) -> TicketMessageListResponse:
+    try:
+        messages = ticket_service.list_messages(db, ticket_id)
+    except ticket_service.TicketNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    items = [TicketMessageRead.model_validate(message) for message in messages]
+    return TicketMessageListResponse(items=items, total=len(items))
