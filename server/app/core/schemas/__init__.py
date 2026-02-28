@@ -63,19 +63,9 @@ class SlaPolicyRead(BaseModel):
 class TicketCreate(BaseModel):
     requester_id: int
     category: Category
-    priority: Priority
     subject: str
     description: str
     assigned_agent_id: int | None = None
-
-
-class TicketUpdate(BaseModel):
-    category: Category | None = None
-    priority: Priority | None = None
-    status: TicketStatus | None = None
-    assigned_agent_id: int | None = None
-    subject: str | None = None
-    description: str | None = None
 
 
 class TicketRead(BaseModel):
@@ -97,6 +87,17 @@ class TicketRead(BaseModel):
     closed_at: datetime | None
     created_at: datetime
     updated_at: datetime
+    response_breached: bool = False
+    resolution_breached: bool = False
+
+
+class TicketAssign(BaseModel):
+    assigned_agent_id: int
+    assigned_by: int
+
+
+class TicketUpdateStatus(BaseModel):
+    status: TicketStatus
 
 
 class TicketMessageCreate(BaseModel):
@@ -114,6 +115,16 @@ class TicketMessageRead(BaseModel):
     message_body: str
     is_internal_note: bool
     created_at: datetime
+
+
+class TicketListResponse(BaseModel):
+    items: list[TicketRead]
+    total: int
+
+
+class TicketMessageListResponse(BaseModel):
+    items: list[TicketMessageRead]
+    total: int
 
 
 class TicketAssignmentCreate(BaseModel):
