@@ -5,7 +5,9 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
-from app.core.enums import Category, Priority, TicketStatus
+from app.api.deps import require_roles
+from app.core.auth import AuthContext
+from app.core.enums import Category, Priority, Role, TicketStatus
 from app.core.schemas import (
     TicketAssign,
     TicketCreate,
@@ -30,7 +32,20 @@ def _ticket_response(ticket) -> dict:
 
 
 @router.post("", response_model=TicketRead)
-def create_ticket(payload: TicketCreate, db: Session = Depends(get_db)) -> TicketRead:
+def create_ticket(
+    payload: TicketCreate,
+    db: Session = Depends(get_db),
+    auth_context: AuthContext = Depends(require_roles(Role.EMPLOYEE)),
+) -> TicketRead:
+    if payload.employee_id != auth_context.employee_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="Cannot create ticket for other users"
+        )
+    if payload.assigned_agent_id is not None:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Employees cannot assign agents during ticket creation",
+        )
     try:
         ticket = ticket_service.create_ticket(
             db,
@@ -55,6 +70,9 @@ def list_tickets(
     requester_id: int | None = None,
     assigned_agent_id: int | None = None,
     db: Session = Depends(get_db),
+    auth_context: AuthContext = Depends(
+        require_roles(Role.EMPLOYEE, Role.SUPPORT_AGENT, Role.TEAM_LEAD, Role.IT_ADMIN)
+    ),
 ) -> TicketListResponse:
     tickets = ticket_service.list_tickets(
         db,
@@ -63,65 +81,112 @@ def list_tickets(
         category=category,
         requester_id=requester_id,
         assigned_agent_id=assigned_agent_id,
+        auth_context=auth_context,
     )
     items = [TicketRead(**_ticket_response(ticket)) for ticket in tickets]
     return TicketListResponse(items=items, total=len(items))
 
 
 @router.get("/{ticket_id}", response_model=TicketRead)
-def get_ticket(ticket_id: int, db: Session = Depends(get_db)) -> TicketRead:
+def get_ticket(
+    ticket_id: int,
+    db: Session = Depends(get_db),
+    auth_context: AuthContext = Depends(
+        require_roles(Role.EMPLOYEE, Role.SUPPORT_AGENT, Role.TEAM_LEAD, Role.IT_ADMIN)
+    ),
+) -> TicketRead:
     try:
-        ticket = ticket_service.get_ticket(db, ticket_id)
+        ticket = ticket_service.get_ticket(db, ticket_id, auth_context=auth_context)
     except ticket_service.TicketNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except ticket_service.TicketAccessDeniedError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
     return TicketRead(**_ticket_response(ticket))
 
 
 @router.post("/{ticket_id}/assign", response_model=TicketRead)
 def assign_ticket(
-    ticket_id: int, payload: TicketAssign, db: Session = Depends(get_db)
+    ticket_id: int,
+    payload: TicketAssign,
+    db: Session = Depends(get_db),
+    auth_context: AuthContext = Depends(require_roles(Role.TEAM_LEAD, Role.IT_ADMIN)),
 ) -> TicketRead:
+    if payload.assigned_by != auth_context.user_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="Assigned_by must be the caller"
+        )
     try:
         ticket = ticket_service.assign_ticket(
             db,
             ticket_id=ticket_id,
             assigned_agent_id=payload.assigned_agent_id,
             assigned_by=payload.assigned_by,
+            auth_context=auth_context,
         )
     except ticket_service.TicketNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except ticket_service.TicketAccessDeniedError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
     return TicketRead(**_ticket_response(ticket))
 
 
 @router.post("/{ticket_id}/status", response_model=TicketRead)
 def update_status(
-    ticket_id: int, payload: TicketUpdateStatus, db: Session = Depends(get_db)
+    ticket_id: int,
+    payload: TicketUpdateStatus,
+    db: Session = Depends(get_db),
+    auth_context: AuthContext = Depends(
+        require_roles(Role.SUPPORT_AGENT, Role.TEAM_LEAD, Role.IT_ADMIN)
+    ),
 ) -> TicketRead:
     try:
-        ticket = ticket_service.update_status(db, ticket_id, payload.status)
+        ticket = ticket_service.update_status(
+            db, ticket_id, payload.status, auth_context=auth_context
+        )
     except ticket_service.InvalidTransitionError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
     except ticket_service.TicketNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except ticket_service.TicketAccessDeniedError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
     return TicketRead(**_ticket_response(ticket))
 
 
 @router.post("/{ticket_id}/messages", response_model=TicketMessageRead)
 def add_message(
-    ticket_id: int, payload: TicketMessageCreate, db: Session = Depends(get_db)
+    ticket_id: int,
+    payload: TicketMessageCreate,
+    db: Session = Depends(get_db),
+    auth_context: AuthContext = Depends(
+        require_roles(Role.EMPLOYEE, Role.SUPPORT_AGENT, Role.TEAM_LEAD, Role.IT_ADMIN)
+    ),
 ) -> TicketMessageRead:
+    if payload.sender_id != auth_context.user_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="Sender_id must be the caller"
+        )
     try:
-        message = ticket_service.add_message(db, ticket_id, payload)
+        message = ticket_service.add_message(db, ticket_id, payload, auth_context=auth_context)
     except ticket_service.TicketNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except ticket_service.TicketAccessDeniedError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
     return TicketMessageRead.model_validate(message)
 
 
 @router.get("/{ticket_id}/messages")
-def list_messages(ticket_id: int, db: Session = Depends(get_db)) -> TicketMessageListResponse:
+def list_messages(
+    ticket_id: int,
+    db: Session = Depends(get_db),
+    auth_context: AuthContext = Depends(
+        require_roles(Role.EMPLOYEE, Role.SUPPORT_AGENT, Role.TEAM_LEAD, Role.IT_ADMIN)
+    ),
+) -> TicketMessageListResponse:
     try:
-        messages = ticket_service.list_messages(db, ticket_id)
+        messages = ticket_service.list_messages(db, ticket_id, auth_context=auth_context)
     except ticket_service.TicketNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except ticket_service.TicketAccessDeniedError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
     items = [TicketMessageRead.model_validate(message) for message in messages]
     return TicketMessageListResponse(items=items, total=len(items))

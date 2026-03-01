@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.core.enums import Category, Priority, Role
 from app.db.models import SlaPolicy, User
+from tests.utils import make_auth_header, make_password_hash
 from app.services import ad_client
 
 
@@ -25,6 +26,19 @@ def _seed_policies(db_session: Session) -> None:
 @pytest.mark.anyio
 async def test_ticket_create_uses_ad(monkeypatch, client, db_session: Session) -> None:
     _seed_policies(db_session)
+    user = User(
+        employee_id="EMP-0001",
+        first_name="Ava",
+        last_name="Ng",
+        email="ava@example.com",
+        password_hash=make_password_hash(),
+        department="IT",
+        manager_id=None,
+        role=Role.EMPLOYEE,
+        is_active=True,
+    )
+    db_session.add(user)
+    db_session.commit()
 
     dummy = DummyAdUser(
         employee_id="EMP-0001",
@@ -49,11 +63,12 @@ async def test_ticket_create_uses_ad(monkeypatch, client, db_session: Session) -
             "subject": "VPN down",
             "description": "VPN fails",
         },
+        headers=make_auth_header(user.id, Role.EMPLOYEE, email=user.email),
     )
     assert response.status_code == 200
 
-    user = db_session.query(User).filter(User.employee_id == "EMP-0001").first()
-    assert user is not None
-    assert user.email == "ava@example.com"
-    assert user.department == "IT"
-    assert user.role == Role.EMPLOYEE
+    db_user = db_session.query(User).filter(User.employee_id == "EMP-0001").first()
+    assert db_user is not None
+    assert db_user.email == "ava@example.com"
+    assert db_user.department == "IT"
+    assert db_user.role == Role.EMPLOYEE

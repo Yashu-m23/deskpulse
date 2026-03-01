@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.db.models import User
 from app.services.ad_client import AdUser
+from app.core.passwords import hash_password
 
 
 def upsert_user_from_ad(db: Session, ad_user: AdUser) -> User:
@@ -14,6 +15,7 @@ def upsert_user_from_ad(db: Session, ad_user: AdUser) -> User:
             first_name=ad_user.first_name,
             last_name=ad_user.last_name,
             email=ad_user.email,
+            password_hash=hash_password("changeme"),
             department=ad_user.department,
             manager_id=None,
             role="EMPLOYEE",

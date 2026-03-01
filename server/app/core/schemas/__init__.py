@@ -45,6 +45,26 @@ class UserRead(BaseModel):
     updated_at: datetime
 
 
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+    active_role: Role
+
+
+class LoginResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    active_role: Role
+    user_id: int
+
+
+class AuthMeResponse(BaseModel):
+    user_id: int
+    email: str
+    stored_role: Role
+    active_role: Role
+
+
 class SlaPolicyCreate(BaseModel):
     priority: Priority
     response_hours: int

@@ -5,7 +5,8 @@ from datetime import datetime, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.enums import Category, Priority, TicketStatus
+from app.core.auth import AuthContext
+from app.core.enums import Category, Priority, Role, TicketStatus
 from app.core.schemas import TicketMessageCreate
 from app.db.models import Ticket, TicketAssignment, TicketMessage
 from app.services import ad_client
@@ -18,6 +19,10 @@ class TicketNotFoundError(Exception):
 
 
 class InvalidTransitionError(Exception):
+    pass
+
+
+class TicketAccessDeniedError(Exception):
     pass
 
 
@@ -48,6 +53,20 @@ def _get_ticket(db: Session, ticket_id: int) -> Ticket:
     if ticket is None:
         raise TicketNotFoundError(f"Ticket {ticket_id} not found")
     return ticket
+
+
+def _authorize_ticket_access(ticket: Ticket, auth_context: AuthContext) -> None:
+    if auth_context.active_role == Role.EMPLOYEE:
+        if ticket.requester_id != auth_context.user_id:
+            raise TicketAccessDeniedError("Ticket access denied")
+        return
+
+    if auth_context.active_role == Role.SUPPORT_AGENT:
+        if ticket.assigned_agent_id != auth_context.user_id:
+            raise TicketAccessDeniedError("Ticket access denied")
+        return
+
+    # Team lead and IT admin have access to all tickets.
 
 
 def _next_ticket_number(db: Session) -> str:
@@ -149,9 +168,15 @@ def assign_ticket(
     ticket_id: int,
     assigned_agent_id: int,
     assigned_by: int,
+    auth_context: AuthContext | None = None,
 ) -> Ticket:
     ticket = _get_ticket(db, ticket_id)
     now = datetime.now(timezone.utc)
+    if auth_context is not None and auth_context.active_role not in {
+        Role.TEAM_LEAD,
+        Role.IT_ADMIN,
+    }:
+        raise TicketAccessDeniedError("Ticket access denied")
 
     current_assignment = (
         db.execute(
@@ -186,8 +211,15 @@ def assign_ticket(
     return ticket
 
 
-def add_message(db: Session, ticket_id: int, payload: TicketMessageCreate) -> TicketMessage:
+def add_message(
+    db: Session,
+    ticket_id: int,
+    payload: TicketMessageCreate,
+    auth_context: AuthContext | None = None,
+) -> TicketMessage:
     ticket = _get_ticket(db, ticket_id)
+    if auth_context is not None:
+        _authorize_ticket_access(ticket, auth_context)
     now = datetime.now(timezone.utc)
 
     message = TicketMessage(
@@ -208,9 +240,17 @@ def add_message(db: Session, ticket_id: int, payload: TicketMessageCreate) -> Ti
     return message
 
 
-def update_status(db: Session, ticket_id: int, status: TicketStatus) -> Ticket:
+def update_status(
+    db: Session, ticket_id: int, status: TicketStatus, auth_context: AuthContext | None = None
+) -> Ticket:
     ticket = _get_ticket(db, ticket_id)
     now = datetime.now(timezone.utc)
+    if auth_context is not None:
+        if auth_context.active_role == Role.EMPLOYEE:
+            raise TicketAccessDeniedError("Ticket access denied")
+        if auth_context.active_role == Role.SUPPORT_AGENT:
+            if ticket.assigned_agent_id != auth_context.user_id:
+                raise TicketAccessDeniedError("Ticket access denied")
 
     _validate_transition(ticket.status, status)
     ticket.status = status
@@ -232,8 +272,14 @@ def list_tickets(
     category: Category | None = None,
     requester_id: int | None = None,
     assigned_agent_id: int | None = None,
+    auth_context: AuthContext | None = None,
 ) -> list[Ticket]:
     query = select(Ticket)
+    if auth_context is not None:
+        if auth_context.active_role == Role.EMPLOYEE:
+            requester_id = auth_context.user_id
+        elif auth_context.active_role == Role.SUPPORT_AGENT:
+            assigned_agent_id = auth_context.user_id
     if status is not None:
         query = query.where(Ticket.status == status)
     if priority is not None:
@@ -248,12 +294,19 @@ def list_tickets(
     return list(db.execute(query.order_by(Ticket.created_at.desc())).scalars().all())
 
 
-def get_ticket(db: Session, ticket_id: int) -> Ticket:
-    return _get_ticket(db, ticket_id)
+def get_ticket(db: Session, ticket_id: int, auth_context: AuthContext | None = None) -> Ticket:
+    ticket = _get_ticket(db, ticket_id)
+    if auth_context is not None:
+        _authorize_ticket_access(ticket, auth_context)
+    return ticket
 
 
-def list_messages(db: Session, ticket_id: int) -> list[TicketMessage]:
-    _get_ticket(db, ticket_id)
+def list_messages(
+    db: Session, ticket_id: int, auth_context: AuthContext | None = None
+) -> list[TicketMessage]:
+    ticket = _get_ticket(db, ticket_id)
+    if auth_context is not None:
+        _authorize_ticket_access(ticket, auth_context)
     return list(
         db.execute(
             select(TicketMessage)

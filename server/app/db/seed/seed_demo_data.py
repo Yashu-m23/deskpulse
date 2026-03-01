@@ -12,6 +12,7 @@ from app.db.session import SessionLocal
 from app.services import ad_client
 from app.services import sla as sla_service
 from app.services.users import upsert_user_from_ad
+from app.core.passwords import hash_password
 
 CATEGORY_CYCLE = [Category.HARDWARE, Category.SOFTWARE, Category.NETWORK, Category.ACCESS]
 
@@ -23,7 +24,12 @@ def seed_users_from_ad(db: Session, count: int = 50) -> None:
             ad_user = ad_client.get_user(employee_id)
         except ad_client.AdUserNotFoundError:
             continue
+        except ad_client.AdServiceUnavailableError:
+            # Skip AD seeding if mock service is down; allows local seed without external deps.
+            break
         user = upsert_user_from_ad(db, ad_user)
+        # Seed deterministic passwords like user0074 for EMP-0074.
+        user.password_hash = hash_password(f"user{i:04d}")
         if user.manager_id is None and ad_user.manager_employee_id:
             manager = db.query(User).filter(User.employee_id == ad_user.manager_employee_id).first()
             if manager is not None:
