@@ -4,8 +4,8 @@ from datetime import datetime, timedelta, timezone
 
 from sqlalchemy.orm import Session
 
-from app.core.enums import Category, TicketStatus
-from app.db.models import Ticket, User
+from app.core.enums import Category, Role, TicketStatus
+from app.db.models import OnCallShift, Ticket, User
 from app.db.seed.seed_holidays import seed_holidays
 from app.db.seed.seed_sla_policies import seed_sla_policies
 from app.db.session import SessionLocal
@@ -81,6 +81,44 @@ def seed_tickets(db: Session, count: int = 20) -> None:
     db.commit()
 
 
+def seed_on_call_shifts(db: Session) -> None:
+    existing = db.query(OnCallShift).first()
+    if existing is not None:
+        return
+
+    agents = (
+        db.query(User)
+        .filter(User.role == Role.SUPPORT_AGENT, User.is_active.is_(True))
+        .order_by(User.id)
+        .all()
+    )
+    leads = (
+        db.query(User)
+        .filter(User.role == Role.TEAM_LEAD, User.is_active.is_(True))
+        .order_by(User.id)
+        .all()
+    )
+    if not agents:
+        return
+
+    now = datetime.now(timezone.utc)
+    lead = leads[0] if leads else None
+    shifts = []
+    for idx, agent in enumerate(agents[:3]):
+        start = now + timedelta(hours=idx * 8)
+        end = start + timedelta(hours=8)
+        shifts.append(
+            OnCallShift(
+                agent_id=agent.id,
+                team_lead_id=lead.id if lead else None,
+                starts_at=start,
+                ends_at=end,
+            )
+        )
+    db.add_all(shifts)
+    db.commit()
+
+
 def main() -> None:
     db = SessionLocal()
     try:
@@ -88,6 +126,7 @@ def main() -> None:
         seed_sla_policies(db)
         seed_users_from_ad(db, count=50)
         seed_tickets(db, count=20)
+        seed_on_call_shifts(db)
     finally:
         db.close()
 

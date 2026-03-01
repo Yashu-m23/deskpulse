@@ -18,6 +18,30 @@ class Settings(BaseSettings):
     temporal_address: str = "localhost:7233"
     temporal_namespace: str = "default"
     temporal_task_queue: str = "deskpulse"
+    department_routing_map: str = ""
+
+    @property
+    def department_routing_map_dict(self) -> dict[str, str]:
+        raw = self.department_routing_map.strip()
+        if not raw:
+            return {}
+        if raw.startswith("{"):
+            parsed = json.loads(raw)
+            return {
+                str(key).strip().lower(): str(value).strip()
+                for key, value in parsed.items()
+                if str(key).strip() and str(value).strip()
+            }
+        entries: dict[str, str] = {}
+        for part in raw.split(","):
+            if ":" not in part:
+                continue
+            key, value = part.split(":", 1)
+            key = key.strip().lower()
+            value = value.strip()
+            if key and value:
+                entries[key] = value
+        return entries
 
     @property
     def cors_origins_list(self) -> list[str]:

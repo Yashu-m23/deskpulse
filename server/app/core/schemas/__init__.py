@@ -99,6 +99,9 @@ class TicketRead(BaseModel):
     id: int
     ticket_number: str
     requester_id: int
+    manager_id: int | None = None
+    routing_department: str | None = None
+    routing_reason: str | None = None
     category: Category
     priority: Priority
     status: TicketStatus
