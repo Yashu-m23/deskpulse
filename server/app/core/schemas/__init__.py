@@ -361,3 +361,14 @@ class TicketSatisfactionRead(BaseModel):
     comment: str | None
     submitted_by: int
     submitted_at: datetime
+
+
+class SatisfactionSummaryItem(BaseModel):
+    assignee_id: int | None
+    average_rating: float
+    total_responses: int
+
+
+class SatisfactionSummaryResponse(BaseModel):
+    items: list[SatisfactionSummaryItem]
+    total: int
