@@ -9,6 +9,7 @@ from app.api.deps import require_roles
 from app.core.auth import AuthContext
 from app.core.enums import Category, Priority, Role, TicketStatus
 from app.core.schemas import (
+    KbArticleRead,
     TicketAssign,
     TicketCreate,
     TicketListResponse,
@@ -19,7 +20,7 @@ from app.core.schemas import (
     TicketUpdateStatus,
 )
 from app.db.session import get_db
-from app.services import ad_client, tickets as ticket_service
+from app.services import ad_client, kb_articles as kb_service, tickets as ticket_service
 
 router = APIRouter(tags=["tickets"], prefix="/tickets")
 
@@ -59,7 +60,10 @@ def create_ticket(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except ad_client.AdServiceUnavailableError as exc:
         raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
-    return TicketRead(**_ticket_response(ticket))
+    suggestions = kb_service.suggest_articles(db, query=payload.subject, category=payload.category)
+    response = _ticket_response(ticket)
+    response["kb_suggestions"] = [KbArticleRead.model_validate(item) for item in suggestions]
+    return TicketRead(**response)
 
 
 @router.get("", response_model=TicketListResponse)

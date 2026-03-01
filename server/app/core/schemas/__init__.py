@@ -137,6 +137,7 @@ class TicketRead(BaseModel):
     updated_at: datetime
     response_breached: bool = False
     resolution_breached: bool = False
+    kb_suggestions: list["KbArticleRead"] = []
 
 
 class TicketAssign(BaseModel):
@@ -333,6 +334,16 @@ class KbArticleRead(BaseModel):
     created_by: int
     created_at: datetime
     updated_at: datetime
+
+
+class KbArticleListResponse(BaseModel):
+    items: list[KbArticleRead]
+    total: int
+
+
+class KbArticleSuggestResponse(BaseModel):
+    items: list[KbArticleRead]
+    total: int
 
 
 class TicketSatisfactionCreate(BaseModel):

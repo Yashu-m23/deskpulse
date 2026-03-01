@@ -116,6 +116,7 @@ async def test_create_ticket_auto_priority(monkeypatch, client, db_session: Sess
     assert data["due_resolution_at"]
     assert isinstance(data["response_breached"], bool)
     assert isinstance(data["resolution_breached"], bool)
+    assert "kb_suggestions" in data
 
 
 @pytest.mark.anyio
