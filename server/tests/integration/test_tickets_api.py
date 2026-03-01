@@ -8,14 +8,16 @@ from sqlalchemy.orm import Session
 from app.core.enums import Category, Priority, Role, TicketStatus
 from app.services import ad_client
 from app.db.models import SlaPolicy, Ticket, User
+from tests.utils import make_auth_header, make_password_hash
 
 
-def _seed_users(db_session: Session) -> tuple[int, int]:
+def _seed_users(db_session: Session) -> tuple[int, int, int]:
     requester = User(
         employee_id="EMP-100",
         first_name="Ava",
         last_name="Ng",
         email="ava@example.com",
+        password_hash=make_password_hash(),
         department="IT",
         manager_id=None,
         role=Role.EMPLOYEE,
@@ -26,14 +28,26 @@ def _seed_users(db_session: Session) -> tuple[int, int]:
         first_name="Max",
         last_name="Ray",
         email="max@example.com",
+        password_hash=make_password_hash(),
         department="IT",
         manager_id=None,
         role=Role.SUPPORT_AGENT,
         is_active=True,
     )
-    db_session.add_all([requester, agent])
+    lead = User(
+        employee_id="EMP-300",
+        first_name="Nova",
+        last_name="Lee",
+        email="nova@example.com",
+        password_hash=make_password_hash(),
+        department="IT",
+        manager_id=None,
+        role=Role.TEAM_LEAD,
+        is_active=True,
+    )
+    db_session.add_all([requester, agent, lead])
     db_session.commit()
-    return requester.id, agent.id
+    return requester.id, agent.id, lead.id
 
 
 def _seed_policies(db_session: Session) -> None:
@@ -50,6 +64,19 @@ def _seed_policies(db_session: Session) -> None:
 @pytest.mark.anyio
 async def test_create_ticket_auto_priority(monkeypatch, client, db_session: Session) -> None:
     _seed_policies(db_session)
+    requester = User(
+        employee_id="EMP-0001",
+        first_name="Ava",
+        last_name="Ng",
+        email="ava@example.com",
+        password_hash=make_password_hash(),
+        department="IT",
+        manager_id=None,
+        role=Role.EMPLOYEE,
+        is_active=True,
+    )
+    db_session.add(requester)
+    db_session.commit()
 
     dummy = ad_client.AdUser(
         employee_id="EMP-0001",
@@ -73,7 +100,11 @@ async def test_create_ticket_auto_priority(monkeypatch, client, db_session: Sess
         "description": "VPN fails to connect",
     }
 
-    response = await client.post("/tickets", json=payload)
+    response = await client.post(
+        "/tickets",
+        json=payload,
+        headers=make_auth_header(requester.id, Role.EMPLOYEE, email=requester.email),
+    )
     assert response.status_code == 200
     data = response.json()
 
@@ -88,7 +119,7 @@ async def test_create_ticket_auto_priority(monkeypatch, client, db_session: Sess
 
 @pytest.mark.anyio
 async def test_assign_ticket_resets_response_due(client, db_session: Session) -> None:
-    requester_id, agent_id = _seed_users(db_session)
+    requester_id, agent_id, lead_id = _seed_users(db_session)
     _seed_policies(db_session)
 
     ticket = Ticket(
@@ -110,7 +141,8 @@ async def test_assign_ticket_resets_response_due(client, db_session: Session) ->
 
     response = await client.post(
         f"/tickets/{ticket.id}/assign",
-        json={"assigned_agent_id": agent_id, "assigned_by": agent_id},
+        json={"assigned_agent_id": agent_id, "assigned_by": lead_id},
+        headers=make_auth_header(lead_id, Role.TEAM_LEAD),
     )
     assert response.status_code == 200
     data = response.json()
@@ -122,7 +154,7 @@ async def test_assign_ticket_resets_response_due(client, db_session: Session) ->
 
 @pytest.mark.anyio
 async def test_add_message_sets_first_response(client, db_session: Session) -> None:
-    requester_id, agent_id = _seed_users(db_session)
+    requester_id, agent_id, _ = _seed_users(db_session)
     _seed_policies(db_session)
 
     ticket = Ticket(
@@ -131,7 +163,7 @@ async def test_add_message_sets_first_response(client, db_session: Session) -> N
         category=Category.NETWORK,
         priority=Priority.P1,
         status=TicketStatus.OPEN,
-        assigned_agent_id=None,
+        assigned_agent_id=agent_id,
         subject="Network",
         description="Down",
         due_response_at=datetime(2026, 3, 2, 12, 0, tzinfo=timezone.utc),
@@ -145,10 +177,13 @@ async def test_add_message_sets_first_response(client, db_session: Session) -> N
     response = await client.post(
         f"/tickets/{ticket.id}/messages",
         json={"sender_id": agent_id, "message_body": "Working on it", "is_internal_note": False},
+        headers=make_auth_header(agent_id, Role.SUPPORT_AGENT),
     )
     assert response.status_code == 200
 
-    ticket_response = await client.get(f"/tickets/{ticket.id}")
+    ticket_response = await client.get(
+        f"/tickets/{ticket.id}", headers=make_auth_header(agent_id, Role.SUPPORT_AGENT)
+    )
     assert ticket_response.status_code == 200
     data = ticket_response.json()
     assert data["first_response_at"] is not None
@@ -156,7 +191,7 @@ async def test_add_message_sets_first_response(client, db_session: Session) -> N
 
 @pytest.mark.anyio
 async def test_update_status_sets_timestamps(client, db_session: Session) -> None:
-    requester_id, _ = _seed_users(db_session)
+    requester_id, agent_id, lead_id = _seed_users(db_session)
     _seed_policies(db_session)
 
     ticket = Ticket(
@@ -178,13 +213,15 @@ async def test_update_status_sets_timestamps(client, db_session: Session) -> Non
 
     assign_response = await client.post(
         f"/tickets/{ticket.id}/assign",
-        json={"assigned_agent_id": requester_id, "assigned_by": requester_id},
+        json={"assigned_agent_id": agent_id, "assigned_by": lead_id},
+        headers=make_auth_header(lead_id, Role.TEAM_LEAD),
     )
     assert assign_response.status_code == 200
 
     response = await client.post(
         f"/tickets/{ticket.id}/status",
         json={"status": TicketStatus.RESOLVED.value},
+        headers=make_auth_header(agent_id, Role.SUPPORT_AGENT),
     )
     assert response.status_code == 200
     data = response.json()
@@ -193,6 +230,7 @@ async def test_update_status_sets_timestamps(client, db_session: Session) -> Non
     response = await client.post(
         f"/tickets/{ticket.id}/status",
         json={"status": TicketStatus.CLOSED.value},
+        headers=make_auth_header(agent_id, Role.SUPPORT_AGENT),
     )
     assert response.status_code == 200
     data = response.json()
