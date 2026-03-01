@@ -6,6 +6,7 @@ import pytest
 from sqlalchemy.orm import Session
 
 from app.core.enums import Category, Priority, Role, TicketStatus
+from app.core.settings import get_settings
 from app.services import ad_client
 from app.db.models import SlaPolicy, Ticket, User
 from tests.utils import make_auth_header, make_password_hash
@@ -115,6 +116,70 @@ async def test_create_ticket_auto_priority(monkeypatch, client, db_session: Sess
     assert data["due_resolution_at"]
     assert isinstance(data["response_breached"], bool)
     assert isinstance(data["resolution_breached"], bool)
+
+
+@pytest.mark.anyio
+async def test_department_routing_assigns_agent(monkeypatch, client, db_session: Session) -> None:
+    _seed_policies(db_session)
+    requester = User(
+        employee_id="EMP-0002",
+        first_name="Ben",
+        last_name="User",
+        email="ben@example.com",
+        password_hash=make_password_hash(),
+        department="IT",
+        manager_id=None,
+        role=Role.EMPLOYEE,
+        is_active=True,
+    )
+    agent = User(
+        employee_id="EMP-9001",
+        first_name="Sam",
+        last_name="Agent",
+        email="sam@example.com",
+        password_hash=make_password_hash(),
+        department="IT",
+        manager_id=None,
+        role=Role.SUPPORT_AGENT,
+        is_active=True,
+    )
+    db_session.add_all([requester, agent])
+    db_session.commit()
+
+    dummy = ad_client.AdUser(
+        employee_id="EMP-0002",
+        first_name="Ben",
+        last_name="User",
+        email="ben@example.com",
+        department="IT",
+        manager_employee_id=None,
+        is_active=True,
+    )
+
+    def fake_get_user(employee_id: str):
+        return dummy
+
+    monkeypatch.setattr(ad_client, "get_user", fake_get_user)
+    monkeypatch.setenv("DEPARTMENT_ROUTING_MAP", '{"it": "EMP-9001"}')
+    get_settings.cache_clear()
+
+    payload = {
+        "employee_id": "EMP-0002",
+        "category": Category.SOFTWARE.value,
+        "subject": "VPN down",
+        "description": "VPN fails to connect",
+    }
+
+    response = await client.post(
+        "/tickets",
+        json=payload,
+        headers=make_auth_header(requester.id, Role.EMPLOYEE, email=requester.email),
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["assigned_agent_id"] == agent.id
+    assert data["routing_reason"] == "department"
+    assert data["routing_department"] == "IT"
 
 
 @pytest.mark.anyio

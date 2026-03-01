@@ -66,6 +66,8 @@ async def test_ticket_create_uses_ad(monkeypatch, client, db_session: Session) -
         headers=make_auth_header(user.id, Role.EMPLOYEE, email=user.email),
     )
     assert response.status_code == 200
+    data = response.json()
+    assert data["routing_department"] == "IT"
 
     db_user = db_session.query(User).filter(User.employee_id == "EMP-0001").first()
     assert db_user is not None

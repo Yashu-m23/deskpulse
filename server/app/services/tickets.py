@@ -12,6 +12,7 @@ from app.db.models import Ticket, TicketAssignment, TicketMessage
 from app.services import ad_client
 from app.services import automation
 from app.services.users import upsert_user_from_ad
+from app.services.routing import resolve_department_assignee
 from app.services import sla as sla_service
 
 
@@ -139,6 +140,8 @@ def create_ticket(
         priority=priority,
         status=TicketStatus.OPEN,
         assigned_agent_id=assigned_agent_id,
+        manager_id=requester.manager_id,
+        routing_department=ad_user.department,
         subject=subject,
         description=description,
         due_response_at=due_response_at,
@@ -149,6 +152,13 @@ def create_ticket(
     db.add(ticket)
     db.flush()
 
+    routing_reason: str | None = None
+    if assigned_agent_id is None and ad_user.department:
+        assignee = resolve_department_assignee(db, ad_user.department)
+        if assignee is not None:
+            assigned_agent_id = assignee.id
+            routing_reason = "department"
+
     if assigned_agent_id is not None:
         assignment = TicketAssignment(
             ticket_id=ticket.id,
@@ -158,6 +168,9 @@ def create_ticket(
         )
         db.add(assignment)
         ticket.status = TicketStatus.ASSIGNED
+        ticket.assigned_agent_id = assigned_agent_id
+        if routing_reason is not None:
+            ticket.routing_reason = routing_reason
 
     db.commit()
     db.refresh(ticket)
