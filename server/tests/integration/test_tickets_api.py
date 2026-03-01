@@ -190,6 +190,80 @@ async def test_add_message_sets_first_response(client, db_session: Session) -> N
 
 
 @pytest.mark.anyio
+async def test_requester_message_does_not_set_first_response(client, db_session: Session) -> None:
+    requester_id, agent_id, _ = _seed_users(db_session)
+    _seed_policies(db_session)
+
+    ticket = Ticket(
+        ticket_number="TKT-000013",
+        requester_id=requester_id,
+        category=Category.NETWORK,
+        priority=Priority.P1,
+        status=TicketStatus.OPEN,
+        assigned_agent_id=agent_id,
+        subject="Network",
+        description="Down",
+        due_response_at=datetime(2026, 3, 2, 12, 0, tzinfo=timezone.utc),
+        due_resolution_at=datetime(2026, 3, 2, 14, 0, tzinfo=timezone.utc),
+        created_at=datetime(2026, 3, 2, 9, 0, tzinfo=timezone.utc),
+        updated_at=datetime(2026, 3, 2, 9, 0, tzinfo=timezone.utc),
+    )
+    db_session.add(ticket)
+    db_session.commit()
+
+    response = await client.post(
+        f"/tickets/{ticket.id}/messages",
+        json={"sender_id": requester_id, "message_body": "Any update?", "is_internal_note": False},
+        headers=make_auth_header(requester_id, Role.EMPLOYEE),
+    )
+    assert response.status_code == 200
+
+    ticket_response = await client.get(
+        f"/tickets/{ticket.id}", headers=make_auth_header(requester_id, Role.EMPLOYEE)
+    )
+    assert ticket_response.status_code == 200
+    data = ticket_response.json()
+    assert data["first_response_at"] is None
+
+
+@pytest.mark.anyio
+async def test_internal_note_does_not_set_first_response(client, db_session: Session) -> None:
+    requester_id, agent_id, _ = _seed_users(db_session)
+    _seed_policies(db_session)
+
+    ticket = Ticket(
+        ticket_number="TKT-000014",
+        requester_id=requester_id,
+        category=Category.NETWORK,
+        priority=Priority.P1,
+        status=TicketStatus.OPEN,
+        assigned_agent_id=agent_id,
+        subject="Network",
+        description="Down",
+        due_response_at=datetime(2026, 3, 2, 12, 0, tzinfo=timezone.utc),
+        due_resolution_at=datetime(2026, 3, 2, 14, 0, tzinfo=timezone.utc),
+        created_at=datetime(2026, 3, 2, 9, 0, tzinfo=timezone.utc),
+        updated_at=datetime(2026, 3, 2, 9, 0, tzinfo=timezone.utc),
+    )
+    db_session.add(ticket)
+    db_session.commit()
+
+    response = await client.post(
+        f"/tickets/{ticket.id}/messages",
+        json={"sender_id": agent_id, "message_body": "Internal note", "is_internal_note": True},
+        headers=make_auth_header(agent_id, Role.SUPPORT_AGENT),
+    )
+    assert response.status_code == 200
+
+    ticket_response = await client.get(
+        f"/tickets/{ticket.id}", headers=make_auth_header(agent_id, Role.SUPPORT_AGENT)
+    )
+    assert ticket_response.status_code == 200
+    data = ticket_response.json()
+    assert data["first_response_at"] is None
+
+
+@pytest.mark.anyio
 async def test_update_status_sets_timestamps(client, db_session: Session) -> None:
     requester_id, agent_id, lead_id = _seed_users(db_session)
     _seed_policies(db_session)
