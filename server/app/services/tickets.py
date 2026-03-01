@@ -10,6 +10,7 @@ from app.core.enums import Category, Priority, Role, TicketStatus
 from app.core.schemas import TicketMessageCreate
 from app.db.models import Ticket, TicketAssignment, TicketMessage
 from app.services import ad_client
+from app.services import automation
 from app.services.users import upsert_user_from_ad
 from app.services import sla as sla_service
 
@@ -160,6 +161,7 @@ def create_ticket(
 
     db.commit()
     db.refresh(ticket)
+    automation.schedule_ticket_automation(db, ticket)
     return ticket
 
 
@@ -208,6 +210,7 @@ def assign_ticket(
 
     db.commit()
     db.refresh(ticket)
+    automation.reschedule_response_breach(db, ticket)
     return ticket
 
 
@@ -262,6 +265,8 @@ def update_status(
     ticket.updated_at = now
     db.commit()
     db.refresh(ticket)
+    if status == TicketStatus.RESOLVED:
+        automation.schedule_auto_close(db, ticket)
     return ticket
 
 
