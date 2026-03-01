@@ -234,7 +234,12 @@ def add_message(
     )
     db.add(message)
 
-    if ticket.first_response_at is None:
+    if (
+        ticket.first_response_at is None
+        and not payload.is_internal_note
+        and auth_context is not None
+        and auth_context.active_role in {Role.SUPPORT_AGENT, Role.TEAM_LEAD}
+    ):
         ticket.first_response_at = now
 
     ticket.updated_at = now

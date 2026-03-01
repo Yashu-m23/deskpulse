@@ -76,11 +76,7 @@ class AutoCloseWorkflow:
             await workflow.sleep(delay)
         await workflow.execute_activity(
             "activity_auto_close",
-            {
-                "ticket_id": ticket_id,
-                "resolved_at": resolved_at_snapshot,
-                "updated_at": updated_at_snapshot,
-            },
+            args=[ticket_id, resolved_at_snapshot, updated_at_snapshot],
             start_to_close_timeout=timedelta(minutes=5),
         )
 
