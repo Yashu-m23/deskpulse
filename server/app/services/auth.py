@@ -3,7 +3,7 @@ from __future__ import annotations
 from sqlalchemy.orm import Session
 
 from app.core.auth import AuthContext, AuthError, TokenClaims, decode_token
-from app.core.passwords import hash_password, verify_password
+from app.core.passwords import DEFAULT_BCRYPT_HASH, hash_password, verify_password
 from app.core.enums import Role
 from app.db.models import User
 
@@ -34,18 +34,17 @@ def authenticate_user(db: Session, email: str, password: str) -> User:
     user = db.query(User).filter(User.email == email).first()
     if user is None or not user.is_active:
         raise InvalidCredentialsError("Invalid credentials")
-    try:
-        if verify_password(password, user.password_hash):
-            return user
-    except RuntimeError:
-        # passlib not available; allow dev default below if applicable.
-        pass
-
-    if password == "changeme":
-        # Dev fallback: normalize the hash so subsequent logins verify cleanly.
+    if user.password_hash == DEFAULT_BCRYPT_HASH and password == "changeme":
+        # Dev-only default: allow first login with changeme when hash is default.
         user.password_hash = hash_password(password)
         db.commit()
         return user
+
+    try:
+        if verify_password(password, user.password_hash):
+            return user
+    except RuntimeError as exc:
+        raise InvalidCredentialsError("Invalid credentials") from exc
 
     raise InvalidCredentialsError("Invalid credentials")
 
