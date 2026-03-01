@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from temporalio import activity
+from temporalio.common import WorkflowIDReusePolicy
 from temporalio.client import Client
 
 from app.core.enums import Priority, Role, TicketStatus
@@ -92,7 +93,7 @@ def schedule_auto_close(db: Session, ticket: Ticket) -> None:
     if not _temporal_enabled():
         return
 
-    if ticket.resolved_at is None:
+    if ticket.status != TicketStatus.RESOLVED or ticket.resolved_at is None:
         return
 
     _run_async(
@@ -108,7 +109,12 @@ def schedule_auto_close(db: Session, ticket: Ticket) -> None:
     )
 
 
-async def _start_workflow(workflow_name: str, workflow_id: str, payload: object) -> None:
+async def _start_workflow(
+    workflow_name: str,
+    workflow_id: str,
+    payload: object,
+    reuse_policy: WorkflowIDReusePolicy = WorkflowIDReusePolicy.TERMINATE_IF_RUNNING,
+) -> None:
     settings = get_settings()
     try:
         client = await _get_temporal_client()
@@ -117,6 +123,7 @@ async def _start_workflow(workflow_name: str, workflow_id: str, payload: object)
             payload,
             id=workflow_id,
             task_queue=settings.temporal_task_queue,
+            id_reuse_policy=reuse_policy,
         )
     except Exception as exc:  # pragma: no cover - defensive
         logger.warning("Failed to start workflow %s: %s", workflow_id, exc)
@@ -129,6 +136,13 @@ async def _cancel_workflow(workflow_id: str) -> None:
         await handle.cancel()
     except Exception:
         logger.info("Workflow %s not cancelled (not found or already closed)", workflow_id)
+
+
+def cancel_ticket_workflows(ticket_id: int, suffixes: list[str]) -> None:
+    if not _temporal_enabled():
+        return
+    for suffix in suffixes:
+        _run_async(_cancel_workflow(_workflow_id(ticket_id, suffix)))
 
 
 def _select_fallback_agent(db: Session) -> User | None:

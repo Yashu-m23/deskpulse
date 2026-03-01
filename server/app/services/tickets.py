@@ -224,6 +224,7 @@ def assign_ticket(
     db.commit()
     db.refresh(ticket)
     automation.reschedule_response_breach(db, ticket)
+    automation.cancel_ticket_workflows(ticket.id, ["p1-auto-assign"])
     return ticket
 
 
@@ -284,7 +285,14 @@ def update_status(
     db.commit()
     db.refresh(ticket)
     if status == TicketStatus.RESOLVED:
+        automation.cancel_ticket_workflows(
+            ticket.id, ["p1-auto-assign", "response-breach", "resolution-breach"]
+        )
         automation.schedule_auto_close(db, ticket)
+    elif status == TicketStatus.CLOSED:
+        automation.cancel_ticket_workflows(
+            ticket.id, ["p1-auto-assign", "response-breach", "resolution-breach", "auto-close"]
+        )
     return ticket
 
 
