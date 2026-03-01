@@ -15,6 +15,7 @@ dependencies = [
   "pydantic-settings>=2.6.0",
   "PyJWT>=2.9.0",
   "sqlalchemy>=2.0.36",
+  "temporalio>=1.10.0",
   "uvicorn[standard]>=0.32.0",
 ]
 

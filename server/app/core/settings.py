@@ -14,6 +14,10 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./local.db"
     cors_origins: str = "http://localhost:5173"
     mock_ad_base_url: str = "http://localhost:8001"
+    temporal_enabled: bool = True
+    temporal_address: str = "localhost:7233"
+    temporal_namespace: str = "default"
+    temporal_task_queue: str = "deskpulse"
 
     @property
     def cors_origins_list(self) -> list[str]:
