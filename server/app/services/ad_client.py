@@ -52,3 +52,10 @@ def get_user(employee_id: str) -> AdUser:
         manager_employee_id=payload.get("manager_employee_id"),
         is_active=payload["is_active"],
     )
+
+
+def get_user_safe(employee_id: str) -> AdUser | None:
+    try:
+        return get_user(employee_id)
+    except AdUserNotFoundError:
+        return None

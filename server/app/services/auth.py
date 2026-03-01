@@ -6,6 +6,8 @@ from app.core.auth import AuthContext, AuthError, TokenClaims, decode_token
 from app.core.passwords import DEFAULT_BCRYPT_HASH, hash_password, verify_password
 from app.core.enums import Role
 from app.db.models import User
+from app.services import ad_client
+from app.services.users import upsert_user_from_ad
 
 
 class AuthorizationError(Exception):
@@ -13,6 +15,10 @@ class AuthorizationError(Exception):
 
 
 class InvalidCredentialsError(Exception):
+    pass
+
+
+class AdVerificationError(Exception):
     pass
 
 
@@ -47,6 +53,20 @@ def authenticate_user(db: Session, email: str, password: str) -> User:
         raise InvalidCredentialsError("Invalid credentials") from exc
 
     raise InvalidCredentialsError("Invalid credentials")
+
+
+def verify_user_with_ad(db: Session, user: User) -> None:
+    try:
+        ad_user = ad_client.get_user(user.employee_id)
+    except ad_client.AdUserNotFoundError as exc:
+        raise InvalidCredentialsError("User not found in AD") from exc
+    except ad_client.AdServiceUnavailableError as exc:
+        raise AdVerificationError("AD service unavailable") from exc
+
+    if not ad_user.is_active:
+        raise InvalidCredentialsError("User inactive in AD")
+
+    upsert_user_from_ad(db, ad_user)
 
 
 def get_current_user_context(db: Session, token: str) -> AuthContext:

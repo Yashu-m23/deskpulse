@@ -1,3 +1,4 @@
+from app.api.routes.ad import router as ad_router
 from app.api.routes.auth import router as auth_router
 from app.api.routes.assets import router as assets_router
 from app.api.routes.health import router as health_router
@@ -6,6 +7,7 @@ from app.api.routes.sla_policies import router as sla_policies_router
 from app.api.routes.tickets import router as tickets_router
 
 __all__ = [
+    "ad_router",
     "auth_router",
     "assets_router",
     "health_router",
