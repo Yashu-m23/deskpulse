@@ -4,8 +4,8 @@ from datetime import datetime, timedelta, timezone
 
 from sqlalchemy.orm import Session
 
-from app.core.enums import Category, Role, TicketStatus
-from app.db.models import OnCallShift, Ticket, User
+from app.core.enums import AssetStatus, AssetType, Category, Role, TicketStatus
+from app.db.models import Asset, AssetAssignment, OnCallShift, Ticket, User
 from app.db.seed.seed_holidays import seed_holidays
 from app.db.seed.seed_sla_policies import seed_sla_policies
 from app.db.session import SessionLocal
@@ -119,6 +119,59 @@ def seed_on_call_shifts(db: Session) -> None:
     db.commit()
 
 
+def seed_assets(db: Session, count: int = 12) -> None:
+    existing = db.query(Asset).first()
+    if existing is not None:
+        return
+
+    assets: list[Asset] = []
+    types = [AssetType.LAPTOP, AssetType.MONITOR, AssetType.PERIPHERAL]
+    statuses = [AssetStatus.AVAILABLE, AssetStatus.AVAILABLE, AssetStatus.RETIRED]
+    for idx in range(1, count + 1):
+        assets.append(
+            Asset(
+                asset_tag=f"AST-{idx:04d}",
+                type=types[idx % len(types)],
+                brand=f"Brand-{idx % 5}",
+                model=f"Model-{idx % 7}",
+                serial_number=f"SN-{idx:06d}",
+                status=statuses[idx % len(statuses)],
+            )
+        )
+    db.add_all(assets)
+    db.commit()
+
+
+def seed_asset_assignments(db: Session, count: int = 5) -> None:
+    existing = db.query(AssetAssignment).first()
+    if existing is not None:
+        return
+
+    users = db.query(User).filter(User.is_active.is_(True)).order_by(User.id).all()
+    if not users:
+        return
+
+    assets = db.query(Asset).filter(Asset.status == AssetStatus.AVAILABLE).order_by(Asset.id).all()
+    if not assets:
+        return
+
+    now = datetime.now(timezone.utc)
+    assignments: list[AssetAssignment] = []
+    for idx, asset in enumerate(assets[:count]):
+        user = users[idx % len(users)]
+        assignments.append(
+            AssetAssignment(
+                asset_id=asset.id,
+                assigned_to=user.id,
+                assigned_at=now - timedelta(days=idx),
+            )
+        )
+        asset.status = AssetStatus.ASSIGNED
+
+    db.add_all(assignments)
+    db.commit()
+
+
 def main() -> None:
     db = SessionLocal()
     try:
@@ -127,6 +180,8 @@ def main() -> None:
         seed_users_from_ad(db, count=50)
         seed_tickets(db, count=20)
         seed_on_call_shifts(db)
+        seed_assets(db, count=12)
+        seed_asset_assignments(db, count=5)
     finally:
         db.close()
 

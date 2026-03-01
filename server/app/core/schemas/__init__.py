@@ -214,6 +214,14 @@ class AssetUpdate(BaseModel):
     status: AssetStatus | None = None
 
 
+class AssetAssign(BaseModel):
+    assigned_to: int
+
+
+class AssetReturn(BaseModel):
+    pass
+
+
 class AssetRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -225,6 +233,11 @@ class AssetRead(BaseModel):
     serial_number: str
     status: AssetStatus
     created_at: datetime
+
+
+class AssetListResponse(BaseModel):
+    items: list[AssetRead]
+    total: int
 
 
 class AssetAssignmentCreate(BaseModel):
@@ -240,6 +253,32 @@ class AssetAssignmentRead(BaseModel):
     assigned_to: int
     assigned_at: datetime
     returned_at: datetime | None
+
+
+class AssetAssignmentUserRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    employee_id: str
+    first_name: str
+    last_name: str
+    email: str
+
+
+class AssetAssignmentWithUserRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    asset_id: int
+    assigned_to: int
+    assigned_at: datetime
+    returned_at: datetime | None
+    assigned_to_user: AssetAssignmentUserRead
+
+
+class AssetAssignmentListResponse(BaseModel):
+    items: list[AssetAssignmentWithUserRead]
+    total: int
 
 
 class KbArticleCreate(BaseModel):
