@@ -67,8 +67,13 @@ class AuthMeResponse(BaseModel):
 
 class SlaPolicyCreate(BaseModel):
     priority: Priority
-    response_hours: int
-    resolution_hours: int
+    response_hours: Annotated[int, Field(ge=1)]
+    resolution_hours: Annotated[int, Field(ge=1)]
+
+
+class SlaPolicyUpdate(BaseModel):
+    response_hours: Annotated[int, Field(ge=1)]
+    resolution_hours: Annotated[int, Field(ge=1)]
 
 
 class SlaPolicyRead(BaseModel):
