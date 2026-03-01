@@ -8,11 +8,12 @@ from sqlalchemy.orm import Session
 from app.core.auth import AuthContext
 from app.core.enums import Category, Priority, Role, TicketStatus
 from app.core.schemas import TicketMessageCreate
-from app.db.models import Ticket, TicketAssignment, TicketMessage
+from app.db.models import Ticket, TicketAssignment, TicketMessage, User
 from app.services import ad_client
 from app.services import automation
 from app.services.users import upsert_user_from_ad
 from app.services.routing import resolve_department_assignee
+from app.services.on_call import get_active_shift
 from app.services import sla as sla_service
 
 
@@ -158,6 +159,23 @@ def create_ticket(
         if assignee is not None:
             assigned_agent_id = assignee.id
             routing_reason = "department"
+
+    if assigned_agent_id is None and requester.manager_id:
+        manager = db.get(User, requester.manager_id)
+        if manager is not None and manager.is_active:
+            if manager.role == Role.SUPPORT_AGENT:
+                assigned_agent_id = manager.id
+                routing_reason = "manager"
+            elif manager.role == Role.TEAM_LEAD:
+                shift = get_active_shift(db, now)
+                if shift is not None:
+                    assigned_agent_id = shift.agent_id
+                    routing_reason = "manager_on_call"
+                else:
+                    fallback = automation.select_fallback_agent(db)
+                    if fallback is not None:
+                        assigned_agent_id = fallback.id
+                        routing_reason = "manager_fallback"
 
     if assigned_agent_id is not None:
         assignment = TicketAssignment(

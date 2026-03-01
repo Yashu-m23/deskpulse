@@ -84,6 +84,7 @@ def reschedule_response_breach(db: Session, ticket: Ticket) -> None:
             "ResponseBreachWorkflow",
             workflow_id,
             {"ticket_id": ticket.id, "due_at": ticket.due_response_at},
+            reuse_policy=WorkflowIDReusePolicy.ALLOW_DUPLICATE,
         )
     )
 
@@ -162,6 +163,10 @@ def _select_fallback_agent(db: Session) -> User | None:
         .order_by(func.coalesce(subq.c.last_assigned_at, epoch).asc(), User.id.asc())
     )
     return db.execute(query).scalars().first()
+
+
+def select_fallback_agent(db: Session) -> User | None:
+    return _select_fallback_agent(db)
 
 
 def _activity_auto_assign_p1_sync(ticket_id: int) -> None:

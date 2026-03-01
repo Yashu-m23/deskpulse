@@ -1,6 +1,7 @@
 from app.services.health import get_health_status
 from app.services import (
     ad_client,
+    ad_sync,
     assets,
     automation,
     on_call,
@@ -15,6 +16,7 @@ from app.services import (
 __all__ = [
     "get_health_status",
     "ad_client",
+    "ad_sync",
     "assets",
     "automation",
     "on_call",

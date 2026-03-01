@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 
 from app.api.routes import (
+    ad_router,
     auth_router,
     assets_router,
     health_router,
@@ -10,6 +11,7 @@ from app.api.routes import (
 )
 
 api_router = APIRouter()
+api_router.include_router(ad_router)
 api_router.include_router(auth_router)
 api_router.include_router(assets_router)
 api_router.include_router(health_router)

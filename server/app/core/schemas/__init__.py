@@ -65,6 +65,26 @@ class AuthMeResponse(BaseModel):
     active_role: Role
 
 
+class AdUserRead(BaseModel):
+    employee_id: str
+    first_name: str
+    last_name: str
+    email: str
+    department: str
+    manager_employee_id: str | None
+    is_active: bool
+
+
+class AdSyncRequest(BaseModel):
+    employee_ids: list[str] | None = None
+
+
+class AdSyncResponse(BaseModel):
+    synced: int
+    not_found: int
+    failed: int
+
+
 class SlaPolicyCreate(BaseModel):
     priority: Priority
     response_hours: Annotated[int, Field(ge=1)]
