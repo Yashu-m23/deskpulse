@@ -4,8 +4,8 @@ from datetime import datetime, timedelta, timezone
 
 from sqlalchemy.orm import Session
 
-from app.core.enums import AssetStatus, AssetType, Role
-from app.db.models import Asset, AssetAssignment, OnCallShift, User
+from app.core.enums import AssetStatus, AssetType, Category, Role
+from app.db.models import Asset, AssetAssignment, KbArticle, OnCallShift, User
 from app.db.seed.seed_holidays import seed_holidays
 from app.db.seed.seed_sla_policies import seed_sla_policies
 from app.db.session import SessionLocal
@@ -125,6 +125,53 @@ def seed_asset_assignments(db: Session, count: int = 5) -> None:
     db.commit()
 
 
+def seed_kb_articles(db: Session) -> None:
+    existing = db.query(KbArticle).first()
+    if existing is not None:
+        return
+
+    articles = [
+        KbArticle(
+            title="Reset VPN Client",
+            content="Steps to reset the VPN client and clear cached credentials.",
+            category=Category.NETWORK,
+            search_keywords="vpn reset client",
+            search_vector=None,
+            is_published=True,
+            created_by=1,
+        ),
+        KbArticle(
+            title="Laptop Won't Boot",
+            content="Check power cable, perform hard reset, and run diagnostics.",
+            category=Category.HARDWARE,
+            search_keywords="laptop boot power reset",
+            search_vector=None,
+            is_published=True,
+            created_by=1,
+        ),
+        KbArticle(
+            title="Software Install Request",
+            content="How to request approved software and required approvals.",
+            category=Category.SOFTWARE,
+            search_keywords="software install request approval",
+            search_vector=None,
+            is_published=True,
+            created_by=1,
+        ),
+        KbArticle(
+            title="Access Request Form",
+            content="Submit access requests and track approval status.",
+            category=Category.ACCESS,
+            search_keywords="access request form approval",
+            search_vector=None,
+            is_published=True,
+            created_by=1,
+        ),
+    ]
+    db.add_all(articles)
+    db.commit()
+
+
 def main() -> None:
     db = SessionLocal()
     try:
@@ -134,6 +181,7 @@ def main() -> None:
         seed_on_call_shifts(db)
         seed_assets(db, count=12)
         seed_asset_assignments(db, count=5)
+        seed_kb_articles(db)
     finally:
         db.close()
 
