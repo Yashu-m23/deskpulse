@@ -111,6 +111,7 @@ class TicketCreate(BaseModel):
     subject: str
     description: str
     assigned_agent_id: int | None = None
+    kb_acknowledged: bool = False
 
 
 class TicketRead(BaseModel):

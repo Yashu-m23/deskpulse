@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from sqlalchemy import select
+from sqlalchemy import false, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.auth import AuthContext
@@ -12,8 +12,6 @@ from app.db.models import Ticket, TicketAssignment, TicketMessage, User
 from app.services import ad_client
 from app.services import automation
 from app.services.users import upsert_user_from_ad
-from app.services.routing import resolve_department_assignee
-from app.services.on_call import get_active_shift
 from app.services import sla as sla_service
 
 
@@ -43,6 +41,26 @@ ALLOWED_STATUS_TRANSITIONS: dict[TicketStatus, set[TicketStatus]] = {
 }
 
 
+def _lead_scope(db: Session, lead_id: int) -> tuple[str, list[int]] | None:
+    lead = db.get(User, lead_id)
+    if lead is None:
+        return None
+    department = lead.department
+    agent_ids = [
+        user.id
+        for user in db.query(User)
+        .filter(User.role == Role.SUPPORT_AGENT, User.department == department)
+        .all()
+    ]
+    return department, agent_ids
+
+
+def _lead_can_access(ticket: Ticket, department: str, agent_ids: list[int]) -> bool:
+    return ticket.routing_department == department or (
+        ticket.assigned_agent_id is not None and ticket.assigned_agent_id in agent_ids
+    )
+
+
 def _validate_transition(current: TicketStatus, target: TicketStatus) -> None:
     if current == target:
         return
@@ -58,7 +76,7 @@ def _get_ticket(db: Session, ticket_id: int) -> Ticket:
     return ticket
 
 
-def _authorize_ticket_access(ticket: Ticket, auth_context: AuthContext) -> None:
+def _authorize_ticket_access(db: Session, ticket: Ticket, auth_context: AuthContext) -> None:
     if auth_context.active_role == Role.EMPLOYEE:
         if ticket.requester_id != auth_context.user_id:
             raise TicketAccessDeniedError("Ticket access denied")
@@ -69,7 +87,16 @@ def _authorize_ticket_access(ticket: Ticket, auth_context: AuthContext) -> None:
             raise TicketAccessDeniedError("Ticket access denied")
         return
 
-    # Team lead and IT admin have access to all tickets.
+    if auth_context.active_role == Role.TEAM_LEAD:
+        scope = _lead_scope(db, auth_context.user_id)
+        if scope is None:
+            raise TicketAccessDeniedError("Ticket access denied")
+        department, agent_ids = scope
+        if not _lead_can_access(ticket, department, agent_ids):
+            raise TicketAccessDeniedError("Ticket access denied")
+        return
+
+    # IT admin has access to all tickets.
 
 
 def _next_ticket_number(db: Session) -> str:
@@ -153,43 +180,6 @@ def create_ticket(
     db.add(ticket)
     db.flush()
 
-    routing_reason: str | None = None
-    if assigned_agent_id is None and ad_user.department:
-        assignee = resolve_department_assignee(db, ad_user.department)
-        if assignee is not None:
-            assigned_agent_id = assignee.id
-            routing_reason = "department"
-
-    if assigned_agent_id is None and requester.manager_id:
-        manager = db.get(User, requester.manager_id)
-        if manager is not None and manager.is_active:
-            if manager.role == Role.SUPPORT_AGENT:
-                assigned_agent_id = manager.id
-                routing_reason = "manager"
-            elif manager.role == Role.TEAM_LEAD:
-                shift = get_active_shift(db, now)
-                if shift is not None:
-                    assigned_agent_id = shift.agent_id
-                    routing_reason = "manager_on_call"
-                else:
-                    fallback = automation.select_fallback_agent(db)
-                    if fallback is not None:
-                        assigned_agent_id = fallback.id
-                        routing_reason = "manager_fallback"
-
-    if assigned_agent_id is not None:
-        assignment = TicketAssignment(
-            ticket_id=ticket.id,
-            assigned_to=assigned_agent_id,
-            assigned_by=requester.id,
-            assigned_at=now,
-        )
-        db.add(assignment)
-        ticket.status = TicketStatus.ASSIGNED
-        ticket.assigned_agent_id = assigned_agent_id
-        if routing_reason is not None:
-            ticket.routing_reason = routing_reason
-
     db.commit()
     db.refresh(ticket)
     automation.schedule_ticket_automation(db, ticket)
@@ -210,6 +200,21 @@ def assign_ticket(
         Role.IT_ADMIN,
     }:
         raise TicketAccessDeniedError("Ticket access denied")
+    if auth_context is not None and auth_context.active_role == Role.TEAM_LEAD:
+        scope = _lead_scope(db, auth_context.user_id)
+        if scope is None:
+            raise TicketAccessDeniedError("Ticket access denied")
+        department, agent_ids = scope
+        if not _lead_can_access(ticket, department, agent_ids):
+            raise TicketAccessDeniedError("Ticket access denied")
+        assigned_user = db.get(User, assigned_agent_id)
+        if (
+            assigned_user is None
+            or assigned_user.role != Role.SUPPORT_AGENT
+            or not assigned_user.is_active
+            or assigned_user.department != department
+        ):
+            raise TicketAccessDeniedError("Ticket access denied")
 
     current_assignment = (
         db.execute(
@@ -236,12 +241,10 @@ def assign_ticket(
     if ticket.status == TicketStatus.OPEN:
         ticket.status = TicketStatus.ASSIGNED
 
-    ticket.due_response_at = sla_service.recompute_response_due(db, ticket, now)
     ticket.updated_at = now
 
     db.commit()
     db.refresh(ticket)
-    automation.reschedule_response_breach(db, ticket)
     automation.cancel_ticket_workflows(ticket.id, ["p1-auto-assign"])
     return ticket
 
@@ -254,7 +257,7 @@ def add_message(
 ) -> TicketMessage:
     ticket = _get_ticket(db, ticket_id)
     if auth_context is not None:
-        _authorize_ticket_access(ticket, auth_context)
+        _authorize_ticket_access(db, ticket, auth_context)
     now = datetime.now(timezone.utc)
 
     message = TicketMessage(
@@ -329,6 +332,17 @@ def list_tickets(
             requester_id = auth_context.user_id
         elif auth_context.active_role == Role.SUPPORT_AGENT:
             assigned_agent_id = auth_context.user_id
+        elif auth_context.active_role == Role.TEAM_LEAD:
+            scope = _lead_scope(db, auth_context.user_id)
+            if scope is None:
+                return []
+            department, agent_ids = scope
+            query = query.where(
+                or_(
+                    Ticket.routing_department == department,
+                    Ticket.assigned_agent_id.in_(agent_ids) if agent_ids else false(),
+                )
+            )
     if status is not None:
         query = query.where(Ticket.status == status)
     if priority is not None:
@@ -346,7 +360,7 @@ def list_tickets(
 def get_ticket(db: Session, ticket_id: int, auth_context: AuthContext | None = None) -> Ticket:
     ticket = _get_ticket(db, ticket_id)
     if auth_context is not None:
-        _authorize_ticket_access(ticket, auth_context)
+        _authorize_ticket_access(db, ticket, auth_context)
     return ticket
 
 
@@ -355,7 +369,7 @@ def list_messages(
 ) -> list[TicketMessage]:
     ticket = _get_ticket(db, ticket_id)
     if auth_context is not None:
-        _authorize_ticket_access(ticket, auth_context)
+        _authorize_ticket_access(db, ticket, auth_context)
     return list(
         db.execute(
             select(TicketMessage)

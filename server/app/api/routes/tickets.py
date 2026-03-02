@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.encoders import jsonable_encoder
 from sqlalchemy.orm import Session
 
 from app.api.deps import require_roles
@@ -47,6 +48,18 @@ def create_ticket(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Employees cannot assign agents during ticket creation",
         )
+    suggestions = kb_service.suggest_articles(db, query=payload.subject, category=payload.category)
+    if suggestions and not payload.kb_acknowledged:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail={
+                "message": "KB suggestions must be reviewed before submitting.",
+                "requires_kb_ack": True,
+                "kb_suggestions": [
+                    jsonable_encoder(KbArticleRead.model_validate(item)) for item in suggestions
+                ],
+            },
+        )
     try:
         ticket = ticket_service.create_ticket(
             db,
@@ -60,7 +73,6 @@ def create_ticket(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except ad_client.AdServiceUnavailableError as exc:
         raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
-    suggestions = kb_service.suggest_articles(db, query=payload.subject, category=payload.category)
     response = _ticket_response(ticket)
     response["kb_suggestions"] = [KbArticleRead.model_validate(item) for item in suggestions]
     return TicketRead(**response)
