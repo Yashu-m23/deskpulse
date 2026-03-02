@@ -9,6 +9,7 @@ employee_id (unique)
 first_name  
 last_name  
 email (unique)  
+password_hash  
 department  
 manager_id (FK users.id)  
 role ENUM (EMPLOYEE, SUPPORT_AGENT, TEAM_LEAD, IT_ADMIN)  
@@ -36,6 +37,9 @@ category ENUM (HARDWARE, SOFTWARE, NETWORK, ACCESS)
 priority ENUM (P1, P2, P3, P4)  
 status ENUM (OPEN, ASSIGNED, IN_PROGRESS, AWAITING_USER, RESOLVED, CLOSED)  
 assigned_agent_id (FK users.id, nullable)  
+manager_id (FK users.id, nullable)  
+routing_department (nullable)  
+routing_reason (nullable)  
 subject  
 description  
 due_response_at  
@@ -126,3 +130,12 @@ rating (1–5)
 comment (nullable)  
 submitted_by (FK users.id)  
 submitted_at  
+
+## Holidays
+
+holidays
+--------
+id (PK)  
+date (unique)  
+name  
+created_at  

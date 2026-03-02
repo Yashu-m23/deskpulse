@@ -28,7 +28,7 @@ This repo is a scaffold intended to be built out to the DeskPulse specification.
 **Backend**
 - FastAPI
 - SQLAlchemy + Alembic
-- SQLite (primary and local baseline)
+- PostgreSQL (primary via Docker) with SQLite as local fallback
 
 **Frontend**
 - React 19 + TypeScript
@@ -78,8 +78,14 @@ pip install -e ".[dev]"
 
 # Environment
 cp .env.example .env
+export DATABASE_URL="postgresql+psycopg://deskpulse:deskpulse@localhost:5432/deskpulse"
 
-# Migrations
+# Start Postgres
+cd ..
+docker compose up -d
+cd server
+
+# Migrations (uses DATABASE_URL if set)
 alembic upgrade head
 
 # Start backend
@@ -105,3 +111,4 @@ cd server && pytest -q
 - Implementations should follow the DeskPulse spec described above.
 - Read `AGENTS.md` before making architecture changes.
 - For frontend workflow rules, read `client/AGENTS.md`.
+- One-time SQLite → Postgres migration script: `server/scripts/migrate_sqlite_to_postgres.py`.

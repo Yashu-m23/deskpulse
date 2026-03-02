@@ -40,7 +40,7 @@ class User(Base):
     department: Mapped[str] = mapped_column(String(100), nullable=False)
     manager_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     role: Mapped[Role] = mapped_column(ROLE_ENUM, nullable=False)
-    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default="1")
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=func.true())
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
@@ -97,7 +97,9 @@ class TicketMessage(Base):
     ticket_id: Mapped[int] = mapped_column(ForeignKey("tickets.id"), nullable=False, index=True)
     sender_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
     message_body: Mapped[str] = mapped_column(Text, nullable=False)
-    is_internal_note: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default="0")
+    is_internal_note: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, server_default=func.false()
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
@@ -165,7 +167,7 @@ class KbArticle(Base):
     category: Mapped[Category] = mapped_column(CATEGORY_ENUM, nullable=False)
     search_keywords: Mapped[str | None] = mapped_column(Text, nullable=True)
     search_vector: Mapped[str | None] = mapped_column(Text, nullable=True)
-    is_published: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default="0")
+    is_published: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=func.false())
     created_by: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
