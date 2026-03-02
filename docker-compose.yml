@@ -1,0 +1,15 @@
+services:
+  deskpulse-postgres:
+    image: postgres:16
+    container_name: deskpulse-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: deskpulse
+      POSTGRES_PASSWORD: deskpulse
+      POSTGRES_DB: deskpulse
+    volumes:
+      - deskpulse_pgdata:/var/lib/postgresql/data
+
+volumes:
+  deskpulse_pgdata:

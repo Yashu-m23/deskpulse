@@ -45,7 +45,7 @@ def upgrade() -> None:
         sa.Column("department", sa.String(length=100), nullable=False),
         sa.Column("manager_id", sa.Integer(), nullable=True),
         sa.Column("role", ROLE_ENUM, nullable=False),
-        sa.Column("is_active", sa.Boolean(), server_default=sa.text("1"), nullable=False),
+        sa.Column("is_active", sa.Boolean(), server_default=sa.text("true"), nullable=False),
         sa.Column(
             "created_at",
             sa.DateTime(timezone=True),
@@ -125,7 +125,9 @@ def upgrade() -> None:
         sa.Column("ticket_id", sa.Integer(), nullable=False),
         sa.Column("sender_id", sa.Integer(), nullable=False),
         sa.Column("message_body", sa.Text(), nullable=False),
-        sa.Column("is_internal_note", sa.Boolean(), server_default=sa.text("0"), nullable=False),
+        sa.Column(
+            "is_internal_note", sa.Boolean(), server_default=sa.text("false"), nullable=False
+        ),
         sa.Column(
             "created_at",
             sa.DateTime(timezone=True),
@@ -227,7 +229,7 @@ def upgrade() -> None:
         sa.Column("category", CATEGORY_ENUM, nullable=False),
         sa.Column("search_keywords", sa.Text(), nullable=True),
         sa.Column("search_vector", sa.Text(), nullable=True),
-        sa.Column("is_published", sa.Boolean(), server_default=sa.text("0"), nullable=False),
+        sa.Column("is_published", sa.Boolean(), server_default=sa.text("false"), nullable=False),
         sa.Column("created_by", sa.Integer(), nullable=False),
         sa.Column(
             "created_at",

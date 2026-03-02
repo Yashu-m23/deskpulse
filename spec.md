@@ -1,7 +1,7 @@
 # DeskPulse Feature Specifications
 
 ## Overview
-This spec defines end-to-end behavior for DeskPulse across backend (DB, services, APIs, automation) and frontend (routes, pages, flows). It follows strict layering: controllers only validate and call services; services own all DB access and business rules. All timestamps are UTC. Business hours are 9am–6pm Mon–Fri.
+This spec defines end-to-end behavior for DeskPulse across backend (DB, services, APIs, automation) and frontend (routes, pages, flows). It follows strict layering: controllers only validate and call services; services own all DB access and business rules. All timestamps are UTC. Business hours are 9am–6pm Mon–Fri. The active database is selected via `DATABASE_URL` (Postgres primary, SQLite fallback).
 
 ---
 
@@ -9,9 +9,9 @@ This spec defines end-to-end behavior for DeskPulse across backend (DB, services
 
 ### Backend
 DB Tables:
-- `users` with role, department, manager, active state.
+- `users` with role, department, manager, active state, and `password_hash`.
 - `sla_policies` keyed by priority.
-- `tickets` with SLA due timestamps and lifecycle dates.
+- `tickets` with SLA due timestamps, lifecycle dates, and routing metadata (`manager_id`, `routing_department`, `routing_reason`).
 - `ticket_messages`, `ticket_assignments`.
 - `on_call_shifts`.
 - `assets`, `asset_assignments`.
@@ -23,7 +23,7 @@ Models:
 - Enums for Role, Priority, Category, TicketStatus, AssetType, AssetStatus.
 
 Migrations:
-- One Alembic migration creates full schema, single head.
+- Alembic migrations create the full schema, single head, and read `DATABASE_URL` from the environment.
 
 Schemas:
 - Pydantic schemas for all resources in `server/app/core/schemas`.

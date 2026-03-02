@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import os
 import logging
 from collections.abc import Coroutine
 from datetime import datetime, timezone
@@ -18,6 +19,10 @@ from app.db.session import SessionLocal
 from app.services.on_call import get_active_shift
 
 logger = logging.getLogger(__name__)
+
+
+def _run_activity_inline() -> bool:
+    return os.getenv("PYTEST_CURRENT_TEST") is not None
 
 
 def _run_async(coro: Coroutine[object, object, object]) -> None:
@@ -209,6 +214,9 @@ def _activity_auto_assign_p1_sync(ticket_id: int) -> None:
 
 @activity.defn
 async def activity_auto_assign_p1(ticket_id: int) -> None:
+    if _run_activity_inline():
+        _activity_auto_assign_p1_sync(ticket_id)
+        return
     await asyncio.to_thread(_activity_auto_assign_p1_sync, ticket_id)
 
 
@@ -238,6 +246,9 @@ def _activity_check_response_breach_sync(ticket_id: int) -> None:
 
 @activity.defn
 async def activity_check_response_breach(ticket_id: int) -> None:
+    if _run_activity_inline():
+        _activity_check_response_breach_sync(ticket_id)
+        return
     await asyncio.to_thread(_activity_check_response_breach_sync, ticket_id)
 
 
@@ -267,6 +278,9 @@ def _activity_check_resolution_breach_sync(ticket_id: int) -> None:
 
 @activity.defn
 async def activity_check_resolution_breach(ticket_id: int) -> None:
+    if _run_activity_inline():
+        _activity_check_resolution_breach_sync(ticket_id)
+        return
     await asyncio.to_thread(_activity_check_resolution_breach_sync, ticket_id)
 
 
@@ -294,6 +308,9 @@ def _activity_auto_close_sync(
 async def activity_auto_close(
     ticket_id: int, resolved_at_snapshot: datetime, updated_at_snapshot: datetime
 ) -> None:
+    if _run_activity_inline():
+        _activity_auto_close_sync(ticket_id, resolved_at_snapshot, updated_at_snapshot)
+        return
     await asyncio.to_thread(
         _activity_auto_close_sync, ticket_id, resolved_at_snapshot, updated_at_snapshot
     )

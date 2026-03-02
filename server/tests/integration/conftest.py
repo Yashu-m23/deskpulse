@@ -5,8 +5,11 @@ from pathlib import Path
 import os
 
 import httpx
+import fastapi.concurrency
+import starlette.concurrency
 import pytest
 from sqlalchemy import create_engine
+from sqlalchemy.pool import StaticPool
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.settings import get_settings
@@ -16,8 +19,11 @@ from app.db.session import get_db
 
 @pytest.fixture
 def db_engine(tmp_path: Path):
-    db_path = tmp_path / "tickets.db"
-    engine = create_engine(f"sqlite:///{db_path}", connect_args={"check_same_thread": False})
+    engine = create_engine(
+        "sqlite://",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
     Base.metadata.create_all(engine)
     return engine
 
@@ -38,9 +44,15 @@ async def client(db_engine) -> AsyncGenerator[httpx.AsyncClient, None]:
     get_settings.cache_clear()
     from app.main import app
 
+    async def _run_sync(func, *args, **kwargs):
+        return func(*args, **kwargs)
+
+    fastapi.concurrency.run_in_threadpool = _run_sync
+    starlette.concurrency.run_in_threadpool = _run_sync
+
     SessionLocal = sessionmaker(bind=db_engine, autocommit=False, autoflush=False)
 
-    def override_get_db():
+    async def override_get_db():
         db = SessionLocal()
         try:
             yield db

@@ -4,8 +4,9 @@
 This plan defines a full end-to-end architecture for DeskPulse, starting with an MVP and extending to the full spec. It aligns backend layering rules, the database schema in `db.md`, Temporal automation, and a frontend integration strategy. The plan is decision complete and ready for implementation.
 
 **Current State Snapshot**
-- Backend scaffold has only `app_info` model, health route, and placeholder worker.
-- No core models or APIs are implemented yet.
+- Core SQLAlchemy models and Alembic migrations are in place for the DeskPulse schema.
+- Postgres is provided via `docker-compose.yml`; SQLite remains a local fallback.
+- One-time SQLite → Postgres migration script lives at `server/scripts/migrate_sqlite_to_postgres.py`.
 - Frontend scaffold exists with standard feature-based structure.
 
 **Milestones**
@@ -24,16 +25,15 @@ This plan defines a full end-to-end architecture for DeskPulse, starting with an
 - `app/services` depends on `app/db` and `app/core`.
 - `app/db` is models, sessions, and migrations only.
 
-**Database models to implement (from `db.md`)**
+**Database models (from `db.md`)**
 - Users, SLA Policies, Tickets, Ticket Messages, Ticket Assignments, Assets, Asset Assignments, KB Articles, Ticket Satisfaction.
 - All enumerations become SQLAlchemy `Enum` types with clear names.
 - Timestamps use timezone-aware `DateTime`.
 
 **Implementation details**
-- Add SQLAlchemy models in `server/app/db/models.py` using declarative mappings.
-- Update `server/app/db/base.py` if needed to ensure proper metadata handling.
-- Create Alembic migration that replaces `app_info`-only schema with full schema.
-- Ensure a single Alembic head.
+- SQLAlchemy models live in `server/app/db/models.py` using declarative mappings.
+- Alembic migrations live under `server/app/db/migrations` with a single head.
+- Migrations read `DATABASE_URL` from the environment.
 
 **API foundations**
 - Add routers for each resource domain in `server/app/api/routes/`.
@@ -195,7 +195,7 @@ This plan defines a full end-to-end architecture for DeskPulse, starting with an
 - Default assignment strategy for P1 auto-assign is round-robin among active support agents.
 - SLA breach notification initially logs and exposes a placeholder email hook.
 - All timestamps stored in UTC.
-- SQLite is the primary and baseline database for this project.
+- PostgreSQL is the primary database for development via Docker; SQLite is a fallback.
 - MVP excludes advanced reporting/analytics beyond SLA breach visibility.
 
 ---

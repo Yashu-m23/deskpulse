@@ -1,7 +1,16 @@
+import os
+import sys
+from pathlib import Path
+
+# ruff: noqa: E402
 from logging.config import fileConfig
 
 from alembic import context
 from sqlalchemy import engine_from_config, pool
+
+SERVER_ROOT = Path(__file__).resolve().parents[3]
+if str(SERVER_ROOT) not in sys.path:
+    sys.path.append(str(SERVER_ROOT))
 
 from app.core.settings import get_settings
 from app.db.base import Base
@@ -9,7 +18,8 @@ from app.db import models  # noqa: F401
 
 config = context.config
 settings = get_settings()
-config.set_main_option("sqlalchemy.url", settings.database_url)
+database_url = os.getenv("DATABASE_URL") or settings.database_url
+config.set_main_option("sqlalchemy.url", database_url)
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)

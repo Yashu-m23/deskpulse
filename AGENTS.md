@@ -2,7 +2,7 @@
 
 DeskPulse is an internal IT helpdesk and SLA ticketing system for enterprises. It enforces structured support workflows with strict SLA tracking, automation (auto-assign, breach alerts, auto-close), knowledge base deflection, asset tracking, and satisfaction surveys.
 
-Backend uses FastAPI + SQLAlchemy + Alembic with PostgreSQL (or SQLite for local dev). Frontend uses React 19 + TypeScript + Vite. This repo currently contains a scaffold; features are to be implemented according to the DeskPulse spec.
+Backend uses FastAPI + SQLAlchemy + Alembic with PostgreSQL (Docker) and SQLite as a local fallback. Frontend uses React 19 + TypeScript + Vite. This repo currently contains a scaffold; features are to be implemented according to the DeskPulse spec.
 
 ## Data Model
 Core entities include Tickets, Users/Roles, SLA Policies/Clocks, Ticket Notes, Assignment History, Assets, Knowledge Base Articles, and Satisfaction Surveys. See `server/app/db/models.py` once implemented.
@@ -39,6 +39,7 @@ Worker entrypoint lives in `server/app/worker.py` (extend this).
 ## Development Workflow
 Run backend on port 8000 and frontend on port 5173. If either server is required and not running, ask the developer to start it.
 Alembic must have a single head at all times; resolve multiple heads before continuing.
+Postgres is provided via `docker-compose.yml` at repo root. The active database is selected via `DATABASE_URL` (in shell or `server/.env`).
 
 ## Other AGENTS.md
 Read the other agents guide for frontend details at `client/AGENTS.md` when implementing UI features.
