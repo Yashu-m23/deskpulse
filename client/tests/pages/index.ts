@@ -1,1 +1,2 @@
-// Placeholder: implement client/tests/pages/index.ts
+export { BasePageModel } from './BasePageModel';
+export { ShowcasePageModel } from './ShowcasePageModel';

@@ -1,1 +1,1 @@
-// Placeholder: implement client/src/pages/index.ts
+export { Showcase } from './Showcase';
