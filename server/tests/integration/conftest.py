@@ -41,6 +41,7 @@ def db_session(db_engine) -> Generator[Session, None, None]:
 @pytest.fixture
 async def client(db_engine) -> AsyncGenerator[httpx.AsyncClient, None]:
     os.environ["SLA_POLICY_CHECK"] = "false"
+    os.environ["TEMPORAL_ENABLED"] = "false"
     get_settings.cache_clear()
     from app.main import app
 

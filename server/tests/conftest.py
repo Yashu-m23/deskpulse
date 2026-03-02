@@ -1,6 +1,9 @@
 from collections.abc import AsyncGenerator
 import os
 
+os.environ.setdefault("DATABASE_URL", "sqlite:///./test.db")
+os.environ.setdefault("TEMPORAL_ENABLED", "false")
+
 import httpx
 import pytest
 
