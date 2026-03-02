@@ -1,0 +1,39 @@
+.showcase-shell {
+  min-height: 100vh;
+  padding: var(--spacing-08) var(--spacing-05);
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #f4f4f4 0%, #ffffff 55%, #e8e8e8 100%);
+}
+
+.showcase-card {
+  width: min(720px, 100%);
+  padding: var(--spacing-07) !important;
+  display: grid;
+  gap: var(--spacing-06) !important;
+}
+
+.showcase-header {
+  display: grid;
+  gap: var(--spacing-03) !important;
+}
+
+.showcase-title {
+  margin: 0;
+}
+
+.showcase-subtitle {
+  margin: 0;
+  color: #525252;
+}
+
+.showcase-form {
+  display: grid;
+  gap: var(--spacing-05) !important;
+}
+
+.showcase-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-04) !important;
+}

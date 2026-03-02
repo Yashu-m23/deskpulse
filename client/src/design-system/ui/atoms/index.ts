@@ -1,1 +1,2 @@
-// Placeholder: implement client/src/design-system/ui/atoms/index.ts
+export { Button } from './Button';
+export type { ButtonProps } from './Button';

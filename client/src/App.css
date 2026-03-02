@@ -5,36 +5,34 @@
   place-items: center;
 }
 
-.card {
+.app-card {
   width: min(720px, 100%);
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 16px;
-  padding: 28px;
-  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.08);
+  padding: 32px;
+  display: grid;
+  gap: 24px;
 }
 
-.eyebrow {
-  margin: 0 0 8px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-size: 12px;
-  color: #475569;
+.app-header {
+  display: grid;
+  gap: 12px;
 }
 
-h1 {
-  margin: 0 0 10px;
-  font-size: 32px;
-  line-height: 1.15;
-}
-
-p {
+.app-title {
   margin: 0;
-  color: #334155;
 }
 
-code {
-  background: #f1f5f9;
-  border-radius: 6px;
-  padding: 2px 6px;
+.app-subtitle {
+  margin: 0;
+  color: #525252;
+}
+
+.app-form {
+  display: grid;
+  gap: 16px;
+}
+
+.app-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
 }
