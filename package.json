@@ -1,8 +1,7 @@
 {
   "private": true,
   "scripts": {
-    "prepare": "husky install .husky",
-    "postinstall": "pnpm -C client install"
+    "prepare": "husky install .husky"
   },
   "devDependencies": {
     "husky": "^9.1.7"
