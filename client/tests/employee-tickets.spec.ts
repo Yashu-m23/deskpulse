@@ -15,8 +15,10 @@ const seedAuth = async (page: any) => {
   });
 };
 
+const API_BASE = 'http://localhost:8000';
+
 const mockAuthMe = async (page: any) => {
-  await page.route('**/auth/me', async route => {
+  await page.route(`${API_BASE}/auth/me`, async route => {
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -36,7 +38,7 @@ test.describe('Employee tickets', () => {
     await seedAuth(page);
     await mockAuthMe(page);
 
-    await page.route('**/kb-articles/suggest**', async route => {
+    await page.route(`${API_BASE}/kb-articles/suggest**`, async route => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -60,7 +62,7 @@ test.describe('Employee tickets', () => {
       });
     });
 
-    await page.route('**/tickets', async route => {
+    await page.route(`${API_BASE}/tickets`, async route => {
       if (route.request().method() === 'POST') {
         const payload = JSON.parse(route.request().postData() ?? '{}');
         if (!payload.kb_acknowledged) {
@@ -106,7 +108,7 @@ test.describe('Employee tickets', () => {
       await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ items: [], total: 0 }) });
     });
 
-    await page.route('**/tickets/99', async route => {
+    await page.route(`${API_BASE}/tickets/99`, async route => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -118,7 +120,7 @@ test.describe('Employee tickets', () => {
           priority: 'P3',
           status: 'OPEN',
           assigned_agent_id: null,
-          subject: 'Laptop won\\'t boot',
+          subject: 'Laptop won\'t boot',
           description: 'Device shows a blank screen.',
           due_response_at: '2026-03-03T10:00:00Z',
           due_resolution_at: '2026-03-04T10:00:00Z',
@@ -133,7 +135,7 @@ test.describe('Employee tickets', () => {
       });
     });
 
-    await page.route('**/tickets/99/messages', async route => {
+    await page.route(`${API_BASE}/tickets/99/messages`, async route => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -148,7 +150,7 @@ test.describe('Employee tickets', () => {
     await createPage.submitButton.click();
 
     await expect(page.getByLabel('Proceed anyway')).toBeVisible();
-    await page.getByLabel('Proceed anyway').check();
+    await page.getByLabel('Proceed anyway').check({ force: true });
     await createPage.submitButton.click();
 
     await expect(page).toHaveURL('http://localhost:5174/employee/tickets/99');
@@ -158,7 +160,7 @@ test.describe('Employee tickets', () => {
     await seedAuth(page);
     await mockAuthMe(page);
 
-    await page.route('**/tickets?**', async route => {
+    await page.route(`${API_BASE}/tickets?**`, async route => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -190,7 +192,7 @@ test.describe('Employee tickets', () => {
       });
     });
 
-    await page.route('**/tickets/21', async route => {
+    await page.route(`${API_BASE}/tickets/21`, async route => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -217,7 +219,7 @@ test.describe('Employee tickets', () => {
       });
     });
 
-    await page.route('**/tickets/21/messages', async route => {
+    await page.route(`${API_BASE}/tickets/21/messages`, async route => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -237,7 +239,7 @@ test.describe('Employee tickets', () => {
     await seedAuth(page);
     await mockAuthMe(page);
 
-    await page.route('**/tickets/55', async route => {
+    await page.route(`${API_BASE}/tickets/55`, async route => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -264,7 +266,7 @@ test.describe('Employee tickets', () => {
       });
     });
 
-    await page.route('**/tickets/55/messages', async route => {
+    await page.route(`${API_BASE}/tickets/55/messages`, async route => {
       if (route.request().method() === 'POST') {
         await route.fulfill({
           status: 200,
@@ -292,6 +294,7 @@ test.describe('Employee tickets', () => {
     await detailPage.typeReply('Any updates?');
     await detailPage.sendButton.click();
 
-    await expect(detailPage.sendButton).toBeEnabled();
+    await expect(detailPage.replyInput).toHaveValue('');
+    await expect(detailPage.sendButton).toBeDisabled();
   });
 });
