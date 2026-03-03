@@ -1,0 +1,26 @@
+.signup {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1.5rem;
+  background: #f4f4f4;
+}
+
+.signup__content {
+  max-width: 520px;
+  text-align: center;
+}
+
+.signup__title {
+  margin: 0 0 1rem;
+}
+
+.signup__subtitle {
+  margin: 0 0 2rem;
+  color: #525252;
+}
+
+.signup__link {
+  text-decoration: none;
+}

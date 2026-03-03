@@ -1,0 +1,37 @@
+.auth-card {
+  padding: 2.5rem;
+  border-radius: 1rem;
+  background: #ffffff;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.08);
+}
+
+.auth-card__header {
+  margin-bottom: 2rem;
+}
+
+.auth-card__eyebrow {
+  margin: 0 0 0.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 0.75rem;
+  color: #525252;
+}
+
+.auth-card__title {
+  margin: 0 0 0.5rem;
+  font-size: 2rem;
+  color: #161616;
+}
+
+.auth-card__subtitle {
+  margin: 0;
+  color: #525252;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.auth-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}

@@ -454,6 +454,11 @@ Each feature is self-contained with its own:
 - **index.ts** - Public API exports
 - **Tests** - Corresponding test file in `tests/` directory
 
+**Structure enforcement:**
+
+- All folders under `src/features/` must follow the exact structure shown in [Project Structure](#project-structure).
+- Every feature folder must include `components/`, `containers/`, and `hooks/` (use the demo feature as the reference).
+
 ### Zustand Stores
 
 **When to use Zustand** (client-side global state that outlives a single component):
@@ -517,6 +522,15 @@ The design system follows Atomic Design principles:
 - **Molecules** - Combinations of atoms (Form groups, Card headers)
 - **Organisms** - Complex components (Headers, Forms, Product cards)
 
+**Carbon Design System (Required):**
+
+- The base design system for this app is **IBM Carbon**. All UI must prioritize Carbon components (Button, Table, Card, etc.).
+- **First choice**: use Carbon components. **Fallback**: if Carbon lacks a component, use SCSS to build it.
+- You may apply SCSS on top of Carbon components to achieve a clean, modern UI that reflects the DeskPulse theme.
+- All atoms, molecules, and organisms are created in `src/design-system/ui/` and should wrap or compose Carbon components for reuse.
+  - Keep Carbon-based components in `src/design-system/ui/atoms`, `src/design-system/ui/molecules`, `src/design-system/ui/organisms`
+  - Import these components everywhere else in the app instead of re-implementing Carbon usage.
+
 ## Coding Conventions
 
 ### TypeScript
@@ -571,14 +585,13 @@ The design system follows Atomic Design principles:
 
 ## Styling Guidelines
 
-### Tailwind CSS
+### Carbon + SCSS (Primary Styling)
 
-- Use Tailwind utility classes for styling
-- Follow design system tokens (defined in `design-system/tokens/`)
-- Use semantic color tokens: `bg-background`, `text-text-primary`, etc.
-- Prefer composition over custom CSS
-- Use responsive utilities: `sm:`, `md:`, `lg:`, `xl:`
-- Maintain consistent spacing using design tokens
+- **Primary UI kit**: Carbon Design System components are mandatory for core UI elements.
+- **Custom styling**: use SCSS to customize or extend Carbon components as needed.
+- Follow design system tokens (defined in `design-system/tokens/`) for colors, spacing, typography.
+- Prefer composition of Carbon components over bespoke markup.
+- Use responsive patterns and spacing tokens consistently.
 
 ### SVG / Icon Guidelines
 
@@ -851,7 +864,7 @@ Follow [Detailed Workflow Steps](#detailed-workflow-steps) (Steps 1–6). Quick 
    - Atom → `src/design-system/ui/atoms/MyComponent.tsx`
    - Molecule → `src/design-system/ui/molecules/MyComponent.tsx`
    - Organism → `src/design-system/ui/organisms/MyComponent.tsx`
-3. Use Tailwind utilities for styling
+3. Prefer Carbon components and SCSS for styling (use SCSS to theme/customize Carbon)
 4. Export from the level's `index.ts` (e.g. `src/design-system/ui/atoms/index.ts`)
 5. Re-export from `src/design-system/ui/index.ts`
 6. Re-export from `src/design-system/index.ts`

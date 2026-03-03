@@ -1,0 +1,36 @@
+.home {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-10) var(--space-6);
+  background: var(--color-brand-primary);
+  color: var(--color-text-inverse);
+}
+
+.home__content {
+  max-width: 520px;
+}
+
+.home__eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font-size: var(--font-size-xs);
+  margin: 0 0 var(--space-5);
+  opacity: 0.8;
+}
+
+.home__title {
+  font-size: var(--font-size-2xl);
+  margin: 0 0 var(--space-5);
+}
+
+.home__subtitle {
+  font-size: var(--font-size-lg);
+  margin: 0 0 var(--space-7);
+  opacity: 0.9;
+}
+
+.home__link {
+  text-decoration: none;
+}

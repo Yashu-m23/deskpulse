@@ -1,1 +1,15 @@
-/* Placeholder: implement client/src/design-system/tokens/colors.css */
+:root {
+  --color-background: #f4f4f4;
+  --color-surface: #ffffff;
+  --color-surface-strong: #e0e0e0;
+  --color-border: #e0e0e0;
+  --color-text-primary: #161616;
+  --color-text-secondary: #525252;
+  --color-text-inverse: #ffffff;
+  --color-brand-primary: #0f62fe;
+  --color-brand-secondary: #0043ce;
+  --color-success: #24a148;
+  --color-warning: #f1c21b;
+  --color-danger: #da1e28;
+  --color-info: #4589ff;
+}
