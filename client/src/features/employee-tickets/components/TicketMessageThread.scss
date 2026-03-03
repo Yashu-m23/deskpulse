@@ -1,0 +1,27 @@
+.ticket-thread {
+  display: grid;
+  gap: var(--spacing-04);
+}
+
+.ticket-thread__card {
+  padding: var(--spacing-04);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.ticket-thread__card p {
+  margin: var(--spacing-02) 0 0;
+}
+
+.ticket-thread__meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+}
+
+.ticket-thread__empty {
+  margin: 0;
+  color: var(--color-text-secondary);
+}

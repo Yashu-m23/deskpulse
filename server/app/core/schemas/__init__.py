@@ -56,10 +56,12 @@ class LoginResponse(BaseModel):
     token_type: str = "bearer"
     active_role: Role
     user_id: int
+    employee_id: str
 
 
 class AuthMeResponse(BaseModel):
     user_id: int
+    employee_id: str
     email: str
     stored_role: Role
     active_role: Role

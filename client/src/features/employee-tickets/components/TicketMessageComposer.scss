@@ -1,0 +1,9 @@
+.ticket-composer {
+  display: grid;
+  gap: var(--spacing-04);
+}
+
+.ticket-composer__actions {
+  display: flex;
+  justify-content: flex-end;
+}

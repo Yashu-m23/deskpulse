@@ -35,13 +35,19 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)) -> LoginResponse
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
 
     token = encode_token(user_id=user.id, active_role=payload.active_role, email=user.email)
-    return LoginResponse(access_token=token, active_role=payload.active_role, user_id=user.id)
+    return LoginResponse(
+        access_token=token,
+        active_role=payload.active_role,
+        user_id=user.id,
+        employee_id=user.employee_id,
+    )
 
 
 @router.get("/me", response_model=AuthMeResponse)
 def me(auth_context: AuthContext = Depends(get_current_user_context)) -> AuthMeResponse:
     return AuthMeResponse(
         user_id=auth_context.user_id,
+        employee_id=auth_context.employee_id,
         email=auth_context.email,
         stored_role=auth_context.stored_role,
         active_role=auth_context.active_role,

@@ -1,0 +1,27 @@
+.ticket-header {
+  display: grid;
+  gap: var(--spacing-03);
+}
+
+.ticket-header__eyebrow {
+  margin: 0 0 var(--spacing-02);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+  letter-spacing: 0.08em;
+}
+
+.ticket-header__meta {
+  margin: var(--spacing-02) 0 0;
+  color: var(--color-text-secondary);
+}
+
+.ticket-header__actions {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.ticket-header__tags {
+  display: flex;
+  gap: var(--spacing-03);
+}

@@ -22,6 +22,7 @@ test.describe('Sign in', () => {
           token_type: 'bearer',
           active_role: 'EMPLOYEE',
           user_id: 42,
+          employee_id: 'EMP-0042',
         }),
       });
     });
@@ -32,6 +33,7 @@ test.describe('Sign in', () => {
         contentType: 'application/json',
         body: JSON.stringify({
           user_id: 42,
+          employee_id: 'EMP-0042',
           email: 'jane@company.com',
           stored_role: 'EMPLOYEE',
           active_role: 'EMPLOYEE',
@@ -45,7 +47,7 @@ test.describe('Sign in', () => {
     await signIn.fillPassword('password');
     await signIn.submit();
 
-    await expect(page).toHaveURL('http://localhost:5174/');
+    await expect(page).toHaveURL('http://localhost:5174/employee/tickets');
 
     const stored = await page.evaluate(() => localStorage.getItem('deskpulse-auth'));
     expect(stored).toContain('test-token');

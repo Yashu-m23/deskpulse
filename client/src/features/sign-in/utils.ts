@@ -11,7 +11,10 @@ export const mapSignInError = (error: unknown): string => {
     if (error.status === 503) {
       return '503 AD service unavailable';
     }
-    return error.detail ?? 'Unable to sign in right now.';
+    if (typeof error.detail === 'string') {
+      return error.detail;
+    }
+    return 'Unable to sign in right now.';
   }
   return 'Unable to sign in right now.';
 };
