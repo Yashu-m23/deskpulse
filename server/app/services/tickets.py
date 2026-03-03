@@ -147,6 +147,17 @@ def compute_breach_flags(ticket: Ticket, now: datetime) -> dict[str, bool]:
     }
 
 
+def get_assigned_agent_meta(
+    db: Session, assigned_agent_id: int | None
+) -> tuple[str | None, str | None]:
+    if assigned_agent_id is None:
+        return None, None
+    agent = db.get(User, assigned_agent_id)
+    if agent is None:
+        return None, None
+    return f"{agent.first_name} {agent.last_name}", agent.employee_id
+
+
 def create_ticket(
     db: Session,
     employee_id: str,

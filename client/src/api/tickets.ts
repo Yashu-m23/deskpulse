@@ -7,6 +7,8 @@ export interface TicketCreate {
   subject: string;
   description: string;
   assigned_agent_id?: number | null;
+  assigned_agent_name?: string | null;
+  assigned_agent_employee_id?: string | null;
   kb_acknowledged?: boolean;
 }
 

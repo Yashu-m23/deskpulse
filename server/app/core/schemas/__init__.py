@@ -129,6 +129,8 @@ class TicketRead(BaseModel):
     priority: Priority
     status: TicketStatus
     assigned_agent_id: int | None
+    assigned_agent_name: str | None = None
+    assigned_agent_employee_id: str | None = None
     subject: str
     description: str
     due_response_at: datetime

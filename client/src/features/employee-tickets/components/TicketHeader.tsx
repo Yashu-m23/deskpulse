@@ -17,6 +17,16 @@ export const TicketHeader = ({ ticket, onBack }: TicketHeaderProps) => (
       <p className="ticket-header__eyebrow">Ticket {ticket.ticket_number}</p>
       <h1>{ticket.subject}</h1>
       <p className="ticket-header__meta">
+        Assigned to{' '}
+        {ticket.assigned_agent_name
+          ? `${ticket.assigned_agent_name}${
+              ticket.assigned_agent_employee_id
+                ? ` (${ticket.assigned_agent_employee_id})`
+                : ''
+            }`
+          : 'Unassigned'}
+      </p>
+      <p className="ticket-header__meta">
         Created {formatDateTime(ticket.created_at)} | Updated {formatDateTime(ticket.updated_at)}
       </p>
     </div>
