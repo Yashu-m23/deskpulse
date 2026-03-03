@@ -1,0 +1,27 @@
+.agent-ticket-detail {
+  display: grid;
+  gap: var(--spacing-06);
+}
+
+.agent-ticket-detail__section {
+  display: grid;
+  gap: var(--spacing-04);
+}
+
+.agent-ticket-detail__requester {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.agent-ticket-detail__status {
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) auto;
+  gap: var(--spacing-04);
+  align-items: end;
+}
+
+@media (max-width: 640px) {
+  .agent-ticket-detail__status {
+    grid-template-columns: 1fr;
+  }
+}

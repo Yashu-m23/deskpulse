@@ -23,6 +23,8 @@ export interface TicketRead {
   assigned_agent_id?: number | null;
   assigned_agent_name?: string | null;
   assigned_agent_employee_id?: string | null;
+  requester_name?: string | null;
+  requester_employee_id?: string | null;
   subject: string;
   description: string;
   due_response_at: string;

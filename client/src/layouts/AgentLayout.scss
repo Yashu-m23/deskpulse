@@ -1,0 +1,12 @@
+.agent-layout {
+  min-height: 100vh;
+}
+
+.agent-layout__content {
+  padding: var(--spacing-06);
+}
+
+.agent-layout__auth {
+  padding: var(--spacing-06);
+  color: var(--color-text-secondary);
+}
