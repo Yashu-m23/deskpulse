@@ -15,6 +15,6 @@ export default defineConfig({
   webServer: {
     command: 'pnpm run dev -- --port 5174',
     url: 'http://localhost:5174',
-    reuseExistingServer: false,
+    reuseExistingServer: true,
   },
 });

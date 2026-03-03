@@ -22,6 +22,7 @@ export interface AuthMeResponse {
   active_role: Role;
 }
 
-export const login = (payload: LoginRequest) => postJson<LoginResponse, LoginRequest>('/auth/login', payload);
+export const login = (payload: LoginRequest) =>
+  postJson<LoginResponse, LoginRequest>('/auth/login', payload);
 
 export const fetchMe = (token: string) => getJson<AuthMeResponse>('/auth/me', token);

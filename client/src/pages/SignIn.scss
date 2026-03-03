@@ -1,0 +1,80 @@
+@use '@carbon/styles/scss/spacing' as *;
+@use '@carbon/styles/scss/breakpoint' as *;
+
+.sign-in-layout {
+  min-height: 100vh;
+}
+
+.sign-in-layout__grid {
+  min-height: 100vh;
+  height: 100vh;
+  align-items: stretch;
+}
+
+.sign-in-layout__left {
+  background: #edf5ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: $spacing-09 $spacing-08;
+  align-self: stretch;
+}
+
+.sign-in-layout__left-content {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-05;
+  max-width: 520px;
+}
+
+.sign-in-layout__kicker {
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 0.75rem;
+}
+
+.sign-in-layout__title {
+  margin: 0;
+  font-size: 2.5rem;
+  line-height: 1.2;
+}
+
+.sign-in-layout__subtitle {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.sign-in-layout__right {
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: $spacing-09 $spacing-08;
+  align-self: stretch;
+}
+
+.sign-in-layout__form-wrapper {
+  width: 100%;
+  max-width: 420px;
+}
+
+@include breakpoint-down('sm') {
+  .sign-in-layout__grid {
+    height: auto;
+  }
+
+  .sign-in-layout__left {
+    order: 2;
+    min-height: auto;
+    padding: $spacing-07 $spacing-05;
+  }
+
+  .sign-in-layout__right {
+    order: 1;
+    min-height: auto;
+    padding: $spacing-07 $spacing-05;
+  }
+}

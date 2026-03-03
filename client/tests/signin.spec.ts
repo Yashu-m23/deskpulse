@@ -3,11 +3,13 @@ import { test, expect } from '@playwright/test';
 import { SignInPageModel } from './pages';
 
 test.describe('Sign in', () => {
-  test('validates required fields', async ({ page }) => {
+  test('disables submit until fields are filled', async ({ page }) => {
     const signIn = new SignInPageModel(page);
     await signIn.goto();
-    await signIn.submit();
-    await signIn.shouldShowValidationErrors();
+    await expect(signIn.submitButton).toBeDisabled();
+    await signIn.fillEmail('jane@company.com');
+    await signIn.fillPassword('password');
+    await expect(signIn.submitButton).toBeEnabled();
   });
 
   test('signs in and stores token', async ({ page }) => {

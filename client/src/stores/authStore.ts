@@ -11,12 +11,7 @@ interface AuthState {
   activeRole: Role | null;
   isAuthenticated: boolean;
   setToken: (token: string | null) => void;
-  setUser: (payload: {
-    userId: number;
-    email: string;
-    storedRole: Role;
-    activeRole: Role;
-  }) => void;
+  setUser: (payload: { userId: number; email: string; storedRole: Role; activeRole: Role }) => void;
   clearAuth: () => void;
 }
 

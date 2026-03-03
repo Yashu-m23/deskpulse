@@ -1,52 +1,28 @@
-.sign-in {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-10) var(--space-6);
-  background: radial-gradient(
-    circle at top,
-    var(--color-background) 0%,
-    var(--color-surface-strong) 45%,
-    #dfe1e6 100%
-  );
-}
+@use '@carbon/styles/scss/spacing' as *;
+@use '@carbon/styles/scss/breakpoint' as *;
 
-.sign-in__content {
-  width: min(480px, 100%);
-}
-
-.sign-in__form {
+.sign-in-form {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: $spacing-06;
 }
 
-.sign-in__actions {
+.sign-in-form__actions {
   display: flex;
-  align-items: center;
-  gap: var(--space-5);
+  flex-direction: column;
+  gap: $spacing-04;
 }
 
-.sign-in__actions .cds--btn {
-  min-width: 160px;
+.sign-in-form__actions .cds--btn {
+  width: 100%;
 }
 
-.sign-in__actions .cds--inline-loading {
-  margin-top: var(--space-2);
+.sign-in-form__actions .cds--inline-loading {
+  margin-top: $spacing-02;
 }
 
-@media (max-width: 540px) {
-  .sign-in {
-    padding: var(--space-8) var(--space-5);
-  }
-
-  .sign-in__actions {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .sign-in__actions .cds--btn {
-    width: 100%;
+@include breakpoint-down('sm') {
+  .sign-in-form {
+    gap: $spacing-05;
   }
 }

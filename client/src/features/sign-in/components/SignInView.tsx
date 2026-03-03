@@ -1,7 +1,6 @@
 import type { FormEvent } from 'react';
 
 import {
-  AuthCard,
   Button,
   Dropdown,
   InlineLoading,
@@ -34,72 +33,69 @@ export const SignInView = ({
   isSubmitting,
   error,
   fieldErrors,
-}: SignInViewProps) => (
-  <div className="sign-in">
-    <div className="sign-in__content">
-      <AuthCard
-        title="Sign in"
-        subtitle="Access your DeskPulse workspace and manage support tickets."
-      >
-        <form className="sign-in__form" onSubmit={onSubmit}>
-          {error ? (
-            <InlineNotification
-              kind="error"
-              title="Sign-in failed"
-              subtitle={error}
-              lowContrast
-              hideCloseButton
-            />
-          ) : null}
+}: SignInViewProps) => {
+  const isFormComplete = Boolean(
+    values.email.trim() && values.password.trim() && values.activeRole
+  );
 
-          <TextInput
-            id="sign-in-email"
-            labelText="Work email"
-            type="email"
-            value={values.email}
-            onChange={event => onChange('email', event.target.value)}
-            placeholder="name@company.com"
-            invalid={Boolean(fieldErrors.email)}
-            invalidText={fieldErrors.email}
-            autoComplete="email"
-          />
+  return (
+    <form className="sign-in-form" onSubmit={onSubmit}>
+      {error ? (
+        <InlineNotification
+          kind="error"
+          title="Sign-in failed"
+          subtitle={error}
+          lowContrast
+          hideCloseButton
+        />
+      ) : null}
 
-          <PasswordInput
-            id="sign-in-password"
-            labelText="Password"
-            value={values.password}
-            onChange={event => onChange('password', event.target.value)}
-            invalid={Boolean(fieldErrors.password)}
-            invalidText={fieldErrors.password}
-            autoComplete="current-password"
-          />
+      <TextInput
+        id="sign-in-email"
+        labelText="Work email"
+        type="email"
+        value={values.email}
+        onChange={event => onChange('email', event.target.value)}
+        placeholder="name@company.com"
+        invalid={Boolean(fieldErrors.email)}
+        invalidText={fieldErrors.email}
+        autoComplete="email"
+      />
 
-          <Dropdown
-            id="sign-in-role"
-            titleText="Role"
-            label="Choose a role"
-            items={roleOptions}
-            itemToString={item => (item ? item.label : '')}
-            selectedItem={roleOptions.find(option => option.value === values.activeRole)}
-            onChange={({ selectedItem }) => {
-              if (selectedItem) {
-                onRoleChange(selectedItem as RoleOption);
-              }
-            }}
-            invalid={Boolean(fieldErrors.activeRole)}
-            invalidText={fieldErrors.activeRole}
-          />
+      <PasswordInput
+        id="sign-in-password"
+        labelText="Password"
+        value={values.password}
+        onChange={event => onChange('password', event.target.value)}
+        invalid={Boolean(fieldErrors.password)}
+        invalidText={fieldErrors.password}
+        autoComplete="current-password"
+      />
 
-          <div className="sign-in__actions">
-            <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? 'Signing in...' : 'Sign in'}
-            </Button>
-            {isSubmitting ? (
-              <InlineLoading status="active" description="Verifying credentials" />
-            ) : null}
-          </div>
-        </form>
-      </AuthCard>
-    </div>
-  </div>
-);
+      <Dropdown
+        id="sign-in-role"
+        titleText="Role"
+        label="Choose a role"
+        items={roleOptions}
+        itemToString={item => (item ? item.label : '')}
+        selectedItem={roleOptions.find(option => option.value === values.activeRole)}
+        onChange={({ selectedItem }) => {
+          if (selectedItem) {
+            onRoleChange(selectedItem as RoleOption);
+          }
+        }}
+        invalid={Boolean(fieldErrors.activeRole)}
+        invalidText={fieldErrors.activeRole}
+      />
+
+      <div className="sign-in-form__actions">
+        <Button type="submit" disabled={isSubmitting || !isFormComplete}>
+          {isSubmitting ? 'Signing in...' : 'Sign in'}
+        </Button>
+        {isSubmitting ? (
+          <InlineLoading status="active" description="Verifying credentials" />
+        ) : null}
+      </div>
+    </form>
+  );
+};

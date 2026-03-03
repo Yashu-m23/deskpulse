@@ -2,31 +2,33 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import { useAuthStore } from './authStore';
 
-type StorageRecord = Record<string, string>;
+const createStorage = (): Storage => {
+  let store: Record<string, string> = {};
 
-const createStorage = () => {
-  let store: StorageRecord = {};
   return {
-    getItem: (key: string) => (key in store ? store[key] : null),
-    setItem: (key: string, value: string) => {
-      store[key] = value;
-    },
-    removeItem: (key: string) => {
-      delete store[key];
+    get length() {
+      return Object.keys(store).length;
     },
     clear: () => {
       store = {};
     },
+    getItem: (key: string) =>
+      Object.prototype.hasOwnProperty.call(store, key) ? store[key] : null,
+    key: (index: number) => Object.keys(store)[index] ?? null,
+    removeItem: (key: string) => {
+      delete store[key];
+    },
+    setItem: (key: string, value: string) => {
+      store[key] = String(value);
+    },
   };
 };
 
-declare global {
-  // eslint-disable-next-line no-var
-  var localStorage: ReturnType<typeof createStorage>;
-}
-
 beforeEach(() => {
-  globalThis.localStorage = createStorage();
+  Object.defineProperty(globalThis, 'localStorage', {
+    value: createStorage(),
+    configurable: true,
+  });
   useAuthStore.setState({
     token: null,
     userId: null,

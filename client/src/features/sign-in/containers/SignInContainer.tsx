@@ -23,9 +23,9 @@ export const SignInContainer = () => {
     password: '',
     activeRole: 'EMPLOYEE',
   });
-  const [fieldErrors, setFieldErrors] = useState<
-    Partial<Record<keyof SignInFormValues, string>>
-  >({});
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<keyof SignInFormValues, string>>>(
+    {}
+  );
 
   const signInMutation = useSignInMutation();
 
