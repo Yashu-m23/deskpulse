@@ -20,9 +20,7 @@ export const TicketHeader = ({ ticket, onBack }: TicketHeaderProps) => (
         Assigned to{' '}
         {ticket.assigned_agent_name
           ? `${ticket.assigned_agent_name}${
-              ticket.assigned_agent_employee_id
-                ? ` (${ticket.assigned_agent_employee_id})`
-                : ''
+              ticket.assigned_agent_employee_id ? ` (${ticket.assigned_agent_employee_id})` : ''
             }`
           : 'Unassigned'}
       </p>

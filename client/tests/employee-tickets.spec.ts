@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 
 import {
   EmployeeTicketCreatePageModel,
@@ -6,7 +6,7 @@ import {
   EmployeeTicketsPageModel,
 } from './pages';
 
-const seedAuth = async (page: any) => {
+const seedAuth = async (page: Page) => {
   await page.addInitScript(() => {
     localStorage.setItem(
       'deskpulse-auth',
@@ -17,7 +17,7 @@ const seedAuth = async (page: any) => {
 
 const API_BASE = 'http://localhost:8000';
 
-const mockAuthMe = async (page: any) => {
+const mockAuthMe = async (page: Page) => {
   await page.route(`${API_BASE}/auth/me`, async route => {
     await route.fulfill({
       status: 200,
@@ -105,7 +105,11 @@ test.describe('Employee tickets', () => {
         });
         return;
       }
-      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ items: [], total: 0 }) });
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ items: [], total: 0 }),
+      });
     });
 
     await page.route(`${API_BASE}/tickets/99`, async route => {
@@ -120,7 +124,7 @@ test.describe('Employee tickets', () => {
           priority: 'P3',
           status: 'OPEN',
           assigned_agent_id: null,
-          subject: 'Laptop won\'t boot',
+          subject: "Laptop won't boot",
           description: 'Device shows a blank screen.',
           due_response_at: '2026-03-03T10:00:00Z',
           due_resolution_at: '2026-03-04T10:00:00Z',
@@ -145,7 +149,7 @@ test.describe('Employee tickets', () => {
 
     const createPage = new EmployeeTicketCreatePageModel(page);
     await createPage.goto();
-    await createPage.fillSubject('Laptop won\'t boot');
+    await createPage.fillSubject("Laptop won't boot");
     await createPage.fillDescription('Device shows a blank screen.');
     await createPage.submitButton.click();
 

@@ -24,7 +24,12 @@ export const TicketListView = ({ tickets, error, onCreate, onView }: TicketListV
     </div>
 
     {error ? (
-      <InlineNotification kind="error" title="Unable to load tickets" subtitle={error} lowContrast />
+      <InlineNotification
+        kind="error"
+        title="Unable to load tickets"
+        subtitle={error}
+        lowContrast
+      />
     ) : null}
 
     {tickets.length === 0 && !error ? (

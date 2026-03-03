@@ -26,6 +26,7 @@ const columns: DataTableColumn[] = [
 ];
 
 export const TicketListTable = ({ tickets, onView }: TicketListTableProps) => {
+  const ticketById = new Map(tickets.map(ticket => [ticket.id, ticket]));
   const rows: DataTableRow[] = tickets.map(ticket => ({
     id: ticket.id,
     ticket_number: ticket.ticket_number,
@@ -33,7 +34,7 @@ export const TicketListTable = ({ tickets, onView }: TicketListTableProps) => {
     category: ticket.category,
     priority: ticket.priority,
     status: ticket.status,
-    sla: ticket,
+    sla: ticket.id,
     updated_at: ticket.updated_at,
     actions: ticket.id,
   }));
@@ -51,7 +52,8 @@ export const TicketListTable = ({ tickets, onView }: TicketListTableProps) => {
             return <TicketStatusTag status={row.status as TicketRead['status']} />;
           }
           if (column.key === 'sla') {
-            return <SlaBadge ticket={row.sla as TicketRead} />;
+            const ticket = ticketById.get(row.sla as number);
+            return ticket ? <SlaBadge ticket={ticket} /> : '—';
           }
           if (column.key === 'updated_at') {
             return formatDateTime(row.updated_at as string);

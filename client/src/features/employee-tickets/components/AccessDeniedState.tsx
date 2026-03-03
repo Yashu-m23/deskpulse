@@ -14,7 +14,13 @@ export const AccessDeniedState = ({
   onBack,
 }: AccessDeniedStateProps) => (
   <div className="access-denied-state">
-    <InlineNotification kind="error" title={title} subtitle={subtitle} hideCloseButton lowContrast />
+    <InlineNotification
+      kind="error"
+      title={title}
+      subtitle={subtitle}
+      hideCloseButton
+      lowContrast
+    />
     {onBack ? (
       <Button kind="ghost" onClick={onBack} size="sm">
         Back to tickets

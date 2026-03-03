@@ -19,7 +19,12 @@ export const TicketMessageComposer = ({
 }: TicketMessageComposerProps) => (
   <div className="ticket-composer">
     {error ? (
-      <InlineNotification kind="error" title="Unable to send message" subtitle={error} lowContrast />
+      <InlineNotification
+        kind="error"
+        title="Unable to send message"
+        subtitle={error}
+        lowContrast
+      />
     ) : null}
     <TextArea
       id="ticket-reply"

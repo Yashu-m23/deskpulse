@@ -36,12 +36,15 @@ export const KbSuggestionPanel = ({
       </div>
     </div>
 
-    {isLoading ? (
-      <InlineLoading status="active" description="Finding helpful articles" />
-    ) : null}
+    {isLoading ? <InlineLoading status="active" description="Finding helpful articles" /> : null}
 
     {error ? (
-      <InlineNotification kind="warning" title="Unable to load suggestions" subtitle={error} lowContrast />
+      <InlineNotification
+        kind="warning"
+        title="Unable to load suggestions"
+        subtitle={error}
+        lowContrast
+      />
     ) : null}
 
     <ul className="kb-panel__list">

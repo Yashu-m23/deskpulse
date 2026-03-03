@@ -42,7 +42,10 @@ export const DataTable = ({
       <TableHead>
         <TableRow>
           {columns.map(column => (
-            <TableHeader key={column.key} style={column.width ? { width: column.width } : undefined}>
+            <TableHeader
+              key={column.key}
+              style={column.width ? { width: column.width } : undefined}
+            >
               {column.header}
             </TableHeader>
           ))}

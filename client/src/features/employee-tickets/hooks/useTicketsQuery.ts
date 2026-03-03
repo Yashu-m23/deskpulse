@@ -13,7 +13,13 @@ export const useTicketsQuery = (params: {
   const token = useAuthStore(state => state.token);
 
   return useQuery({
-    queryKey: ['employeeTickets', params.requesterId, params.status, params.priority, params.category],
+    queryKey: [
+      'employeeTickets',
+      params.requesterId,
+      params.status,
+      params.priority,
+      params.category,
+    ],
     queryFn: async () => {
       if (!token) {
         throw new Error('Missing token');

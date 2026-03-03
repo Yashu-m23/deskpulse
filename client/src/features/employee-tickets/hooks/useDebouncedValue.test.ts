@@ -6,10 +6,9 @@ import { useDebouncedValue } from './useDebouncedValue';
 describe('useDebouncedValue', () => {
   it('updates value after delay', () => {
     vi.useFakeTimers();
-    const { result, rerender } = renderHook(
-      ({ value }) => useDebouncedValue(value, 300),
-      { initialProps: { value: 'start' } }
-    );
+    const { result, rerender } = renderHook(({ value }) => useDebouncedValue(value, 300), {
+      initialProps: { value: 'start' },
+    });
 
     expect(result.current).toBe('start');
 

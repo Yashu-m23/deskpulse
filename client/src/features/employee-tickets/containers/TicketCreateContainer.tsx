@@ -44,16 +44,14 @@ export const TicketCreateContainer = () => {
   const suggestionsQuery = useKbSuggestQuery(debouncedSubject, values.category);
   const createMutation = useTicketCreateMutation();
 
-  const suggestions = kbAckRequired
-    ? kbAckSuggestions
-    : suggestionsQuery.data?.items ?? [];
+  const suggestions = kbAckRequired ? kbAckSuggestions : (suggestionsQuery.data?.items ?? []);
 
   const shouldShowSuggestions =
     kbAckRequired || debouncedSubject.trim().length >= 3 || suggestionsQuery.isLoading;
 
   const kbTitle = kbAckRequired ? 'KB acknowledgement required' : 'Suggested articles';
   const kbSubtitle = kbAckRequired
-    ? kbAckMessage ?? 'Please review these articles before submitting your ticket.'
+    ? (kbAckMessage ?? 'Please review these articles before submitting your ticket.')
     : 'These articles might resolve your issue faster.';
 
   const kbAckLabel = kbAckRequired
@@ -103,7 +101,9 @@ export const TicketCreateContainer = () => {
       setFormError('Please acknowledge the KB suggestions to proceed.');
     }
     setFieldErrors(errors);
-    return Object.keys(errors).length === 0 && Boolean(employeeId) && (!kbAckRequired || kbAckChecked);
+    return (
+      Object.keys(errors).length === 0 && Boolean(employeeId) && (!kbAckRequired || kbAckChecked)
+    );
   };
 
   const handleSubmit: React.FormEventHandler<HTMLFormElement> = async event => {

@@ -1,12 +1,6 @@
 import type { FormEvent } from 'react';
 
-import {
-  Button,
-  InlineNotification,
-  TextInput,
-  Dropdown,
-  TextArea,
-} from '@/design-system';
+import { Button, InlineNotification, TextInput, Dropdown, TextArea } from '@/design-system';
 
 import type { Category, KbArticleRead, TicketCreateFormValues } from '../types';
 import { KbSuggestionPanel } from './KbSuggestionPanel';

@@ -1,13 +1,6 @@
 import { useMemo } from 'react';
 import { NavLink, Outlet, useLocation, Navigate } from 'react-router-dom';
-import {
-  Content,
-  Header,
-  HeaderName,
-  SideNav,
-  SideNavItems,
-  SideNavLink,
-} from '@carbon/react';
+import { Content, Header, HeaderName, SideNav, SideNavItems, SideNavLink } from '@carbon/react';
 import { Add, Ticket } from '@carbon/icons-react';
 
 import { useAuthStore } from '@/stores/authStore';

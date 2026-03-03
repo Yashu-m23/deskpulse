@@ -16,9 +16,19 @@ export const TicketDetailContainer = () => {
   const [replyValue, setReplyValue] = useState('');
   const [submitError, setSubmitError] = useState<string | null>(null);
   const userId = useAuthStore(state => state.userId);
-
   const parsedTicketId = Number(ticketId);
-  if (Number.isNaN(parsedTicketId)) {
+  const validTicketId = Number.isFinite(parsedTicketId) ? parsedTicketId : undefined;
+  const { data: ticket, isLoading, error } = useTicketQuery(validTicketId);
+  const messagesQuery = useTicketMessagesQuery(validTicketId);
+  const messageMutation = useTicketMessageMutation(validTicketId);
+
+  const apiError = error as ApiError | null;
+  const visibleMessages = useMemo(() => {
+    const items = messagesQuery.data?.items ?? [];
+    return items.filter(message => !message.is_internal_note);
+  }, [messagesQuery.data?.items]);
+
+  if (!validTicketId) {
     return (
       <InlineNotification
         kind="error"
@@ -28,13 +38,7 @@ export const TicketDetailContainer = () => {
       />
     );
   }
-  const { data: ticket, isLoading, error } = useTicketQuery(
-    parsedTicketId
-  );
-  const messagesQuery = useTicketMessagesQuery(parsedTicketId);
-  const messageMutation = useTicketMessageMutation(parsedTicketId);
 
-  const apiError = error as ApiError | null;
   if (apiError?.status === 403) {
     return <AccessDeniedState onBack={() => navigate('/employee/tickets')} />;
   }
@@ -49,11 +53,6 @@ export const TicketDetailContainer = () => {
       />
     );
   }
-
-  const visibleMessages = useMemo(() => {
-    const items = messagesQuery.data?.items ?? [];
-    return items.filter(message => !message.is_internal_note);
-  }, [messagesQuery.data?.items]);
 
   const handleReplySubmit = async () => {
     if (!userId || !replyValue.trim()) {
