@@ -14,6 +14,7 @@ export const AuthBootstrapContainer = () => {
     if (data) {
       setUser({
         userId: data.user_id,
+        employeeId: data.employee_id,
         email: data.email,
         storedRole: data.stored_role,
         activeRole: data.active_role,

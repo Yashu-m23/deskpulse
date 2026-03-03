@@ -1,0 +1,22 @@
+.empty-state {
+  padding: var(--spacing-06);
+}
+
+.empty-state__content {
+  display: grid;
+  gap: var(--spacing-03);
+}
+
+.empty-state__content h3 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.empty-state__content p {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.empty-state__action {
+  margin-top: var(--spacing-03);
+}

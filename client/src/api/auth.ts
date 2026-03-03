@@ -13,10 +13,12 @@ export interface LoginResponse {
   token_type: 'bearer';
   active_role: Role;
   user_id: number;
+  employee_id: string;
 }
 
 export interface AuthMeResponse {
   user_id: number;
+  employee_id: string;
   email: string;
   stored_role: Role;
   active_role: Role;

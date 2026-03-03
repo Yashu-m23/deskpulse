@@ -24,6 +24,9 @@ export default defineConfig(({ mode }) => {
     // Use USER-based base path for production builds (GCS bucket subfolder)
     // Use '/' for development server
     base: basePath,
+    server: {
+      port: 5174,
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, './src'),

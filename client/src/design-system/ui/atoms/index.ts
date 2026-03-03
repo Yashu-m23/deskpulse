@@ -1,15 +1,21 @@
 export { Button } from './Button';
+export { Checkbox } from './Checkbox';
 export { Dropdown } from './Dropdown';
 export { InlineLoading } from './InlineLoading';
 export { InlineNotification } from './InlineNotification';
 export { PasswordInput } from './PasswordInput';
+export { Tag } from './Tag';
+export { TextArea } from './TextArea';
 export { TextInput } from './TextInput';
 export { Tile } from './Tile';
 
 export type { ButtonProps } from './Button';
+export type { CheckboxProps } from './Checkbox';
 export type { DropdownProps } from './Dropdown';
 export type { InlineLoadingProps } from './InlineLoading';
 export type { InlineNotificationProps } from './InlineNotification';
 export type { PasswordInputProps } from './PasswordInput';
+export type { TagProps } from './Tag';
+export type { TextAreaProps } from './TextArea';
 export type { TextInputProps } from './TextInput';
 export type { TileProps } from './Tile';

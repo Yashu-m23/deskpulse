@@ -4,3 +4,6 @@ export { SignIn } from './SignIn';
 export { SignUp } from './SignUp';
 export { SignUpSuccess } from './SignUpSuccess';
 export { Demo } from './Demo';
+export { EmployeeTickets } from './EmployeeTickets';
+export { EmployeeTicketCreate } from './EmployeeTicketCreate';
+export { EmployeeTicketDetail } from './EmployeeTicketDetail';

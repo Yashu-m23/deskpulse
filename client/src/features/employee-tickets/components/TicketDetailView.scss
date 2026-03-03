@@ -1,0 +1,13 @@
+.ticket-detail {
+  display: grid;
+  gap: var(--spacing-07);
+}
+
+.ticket-detail__section {
+  display: grid;
+  gap: var(--spacing-03);
+}
+
+.ticket-detail__section h2 {
+  margin: 0;
+}

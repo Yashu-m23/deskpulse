@@ -26,10 +26,13 @@ from app.services import ad_client, kb_articles as kb_service, tickets as ticket
 router = APIRouter(tags=["tickets"], prefix="/tickets")
 
 
-def _ticket_response(ticket) -> dict:
+def _ticket_response(db: Session, ticket) -> dict:
     response = TicketRead.model_validate(ticket).model_dump()
     flags = ticket_service.compute_breach_flags(ticket, datetime.now(timezone.utc))
     response.update(flags)
+    name, employee_id = ticket_service.get_assigned_agent_meta(db, ticket.assigned_agent_id)
+    response["assigned_agent_name"] = name
+    response["assigned_agent_employee_id"] = employee_id
     return response
 
 
@@ -73,7 +76,7 @@ def create_ticket(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except ad_client.AdServiceUnavailableError as exc:
         raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
-    response = _ticket_response(ticket)
+    response = _ticket_response(db, ticket)
     response["kb_suggestions"] = [KbArticleRead.model_validate(item) for item in suggestions]
     return TicketRead(**response)
 
@@ -99,7 +102,7 @@ def list_tickets(
         assigned_agent_id=assigned_agent_id,
         auth_context=auth_context,
     )
-    items = [TicketRead(**_ticket_response(ticket)) for ticket in tickets]
+    items = [TicketRead(**_ticket_response(db, ticket)) for ticket in tickets]
     return TicketListResponse(items=items, total=len(items))
 
 
@@ -117,7 +120,7 @@ def get_ticket(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except ticket_service.TicketAccessDeniedError as exc:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
-    return TicketRead(**_ticket_response(ticket))
+    return TicketRead(**_ticket_response(db, ticket))
 
 
 @router.post("/{ticket_id}/assign", response_model=TicketRead)
@@ -143,7 +146,7 @@ def assign_ticket(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except ticket_service.TicketAccessDeniedError as exc:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
-    return TicketRead(**_ticket_response(ticket))
+    return TicketRead(**_ticket_response(db, ticket))
 
 
 @router.post("/{ticket_id}/status", response_model=TicketRead)
@@ -165,7 +168,7 @@ def update_status(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except ticket_service.TicketAccessDeniedError as exc:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
-    return TicketRead(**_ticket_response(ticket))
+    return TicketRead(**_ticket_response(db, ticket))
 
 
 @router.post("/{ticket_id}/messages", response_model=TicketMessageRead)

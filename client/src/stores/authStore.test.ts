@@ -32,6 +32,7 @@ beforeEach(() => {
   useAuthStore.setState({
     token: null,
     userId: null,
+    employeeId: null,
     email: null,
     storedRole: null,
     activeRole: null,
@@ -53,6 +54,7 @@ describe('authStore', () => {
     const { setUser } = useAuthStore.getState();
     setUser({
       userId: 10,
+      employeeId: 'EMP-0010',
       email: 'agent@company.com',
       storedRole: 'SUPPORT_AGENT',
       activeRole: 'SUPPORT_AGENT',
@@ -60,6 +62,7 @@ describe('authStore', () => {
 
     const state = useAuthStore.getState();
     expect(state.userId).toBe(10);
+    expect(state.employeeId).toBe('EMP-0010');
     expect(state.email).toBe('agent@company.com');
     expect(state.storedRole).toBe('SUPPORT_AGENT');
     expect(state.activeRole).toBe('SUPPORT_AGENT');
@@ -69,6 +72,7 @@ describe('authStore', () => {
     useAuthStore.setState({
       token: 'token',
       userId: 1,
+      employeeId: 'EMP-0001',
       email: 'user@company.com',
       storedRole: 'EMPLOYEE',
       activeRole: 'EMPLOYEE',
@@ -81,6 +85,7 @@ describe('authStore', () => {
     const state = useAuthStore.getState();
     expect(state.token).toBeNull();
     expect(state.userId).toBeNull();
+    expect(state.employeeId).toBeNull();
     expect(state.email).toBeNull();
     expect(state.storedRole).toBeNull();
     expect(state.activeRole).toBeNull();

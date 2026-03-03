@@ -1,0 +1,35 @@
+.ticket-create {
+  display: grid;
+  gap: var(--spacing-06);
+}
+
+.ticket-create__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--spacing-05);
+}
+
+.ticket-create__eyebrow {
+  margin: 0 0 var(--spacing-02);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+  letter-spacing: 0.08em;
+}
+
+.ticket-create__subtitle {
+  margin: var(--spacing-02) 0 0;
+  color: var(--color-text-secondary);
+}
+
+.ticket-create__form {
+  display: grid;
+  gap: var(--spacing-05);
+  max-width: 640px;
+}
+
+.ticket-create__actions {
+  display: flex;
+  justify-content: flex-start;
+}

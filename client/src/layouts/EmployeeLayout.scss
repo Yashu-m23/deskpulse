@@ -1,0 +1,12 @@
+.employee-layout {
+  min-height: 100vh;
+}
+
+.employee-layout__content {
+  padding-top: var(--spacing-07);
+}
+
+.employee-layout__auth {
+  padding: var(--spacing-07);
+  color: var(--color-text-secondary);
+}

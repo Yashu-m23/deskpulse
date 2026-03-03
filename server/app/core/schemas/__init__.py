@@ -56,10 +56,12 @@ class LoginResponse(BaseModel):
     token_type: str = "bearer"
     active_role: Role
     user_id: int
+    employee_id: str
 
 
 class AuthMeResponse(BaseModel):
     user_id: int
+    employee_id: str
     email: str
     stored_role: Role
     active_role: Role
@@ -127,6 +129,8 @@ class TicketRead(BaseModel):
     priority: Priority
     status: TicketStatus
     assigned_agent_id: int | None
+    assigned_agent_name: str | None = None
+    assigned_agent_employee_id: str | None = None
     subject: str
     description: str
     due_response_at: datetime

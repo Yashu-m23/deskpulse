@@ -15,6 +15,22 @@ const ROLE_OPTIONS: RoleOption[] = [
   { id: 'IT_ADMIN', label: 'IT Admin', value: 'IT_ADMIN' },
 ];
 
+const getRoleRedirect = (role: SignInFormValues['activeRole']) => {
+  if (role === 'EMPLOYEE') {
+    return '/employee/tickets';
+  }
+  if (role === 'SUPPORT_AGENT') {
+    return '/home';
+  }
+  if (role === 'TEAM_LEAD') {
+    return '/home';
+  }
+  if (role === 'IT_ADMIN') {
+    return '/home';
+  }
+  return '/';
+};
+
 export const SignInContainer = () => {
   const navigate = useNavigate();
   const setToken = useAuthStore(state => state.setToken);
@@ -76,7 +92,7 @@ export const SignInContainer = () => {
       {
         onSuccess: data => {
           setToken(data.access_token);
-          navigate('/');
+          navigate(getRoleRedirect(values.activeRole));
         },
       }
     );
