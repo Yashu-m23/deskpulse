@@ -7,3 +7,14 @@
   display: flex;
   justify-content: flex-end;
 }
+
+.ticket-composer__internal {
+  display: grid;
+  gap: var(--spacing-02);
+}
+
+.ticket-composer__helper {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+}

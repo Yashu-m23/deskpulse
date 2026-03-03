@@ -33,6 +33,11 @@ def _ticket_response(db: Session, ticket) -> dict:
     name, employee_id = ticket_service.get_assigned_agent_meta(db, ticket.assigned_agent_id)
     response["assigned_agent_name"] = name
     response["assigned_agent_employee_id"] = employee_id
+    requester_name, requester_employee_id = ticket_service.get_requester_meta(
+        db, ticket.requester_id
+    )
+    response["requester_name"] = requester_name
+    response["requester_employee_id"] = requester_employee_id
     return response
 
 

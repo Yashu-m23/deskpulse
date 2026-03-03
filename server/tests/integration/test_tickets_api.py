@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.core.enums import Category, Priority, Role, TicketStatus
 from app.core.settings import get_settings
 from app.services import ad_client
-from app.db.models import KbArticle, SlaPolicy, Ticket, User
+from app.db.models import KbArticle, SlaPolicy, Ticket, TicketMessage, User
 from tests.utils import make_auth_header, make_password_hash
 
 
@@ -709,3 +709,53 @@ async def test_update_status_sets_timestamps(client, db_session: Session) -> Non
     assert response.status_code == 200
     data = response.json()
     assert data["closed_at"] is not None
+
+
+@pytest.mark.anyio
+async def test_employee_message_list_hides_internal_notes(client, db_session: Session) -> None:
+    requester_id, agent_id, _lead_id = _seed_users(db_session)
+    _seed_policies(db_session)
+
+    ticket = Ticket(
+        ticket_number="TKT-000099",
+        requester_id=requester_id,
+        category=Category.SOFTWARE,
+        priority=Priority.P2,
+        status=TicketStatus.ASSIGNED,
+        assigned_agent_id=agent_id,
+        routing_department="IT",
+        subject="VPN",
+        description="VPN down",
+        due_response_at=datetime(2026, 3, 2, 12, 0, tzinfo=timezone.utc),
+        due_resolution_at=datetime(2026, 3, 3, 12, 0, tzinfo=timezone.utc),
+        created_at=datetime(2026, 3, 2, 9, 0, tzinfo=timezone.utc),
+        updated_at=datetime(2026, 3, 2, 9, 0, tzinfo=timezone.utc),
+    )
+    db_session.add(ticket)
+    db_session.commit()
+
+    external = TicketMessage(
+        ticket_id=ticket.id,
+        sender_id=agent_id,
+        message_body="Working on it",
+        is_internal_note=False,
+        created_at=datetime(2026, 3, 2, 9, 10, tzinfo=timezone.utc),
+    )
+    internal = TicketMessage(
+        ticket_id=ticket.id,
+        sender_id=agent_id,
+        message_body="Escalate to network team",
+        is_internal_note=True,
+        created_at=datetime(2026, 3, 2, 9, 15, tzinfo=timezone.utc),
+    )
+    db_session.add_all([external, internal])
+    db_session.commit()
+
+    response = await client.get(
+        f"/tickets/{ticket.id}/messages",
+        headers=make_auth_header(requester_id, Role.EMPLOYEE),
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["total"] == 1
+    assert data["items"][0]["message_body"] == "Working on it"

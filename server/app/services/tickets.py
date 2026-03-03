@@ -158,6 +158,15 @@ def get_assigned_agent_meta(
     return f"{agent.first_name} {agent.last_name}", agent.employee_id
 
 
+def get_requester_meta(db: Session, requester_id: int | None) -> tuple[str | None, str | None]:
+    if requester_id is None:
+        return None, None
+    requester = db.get(User, requester_id)
+    if requester is None:
+        return None, None
+    return f"{requester.first_name} {requester.last_name}", requester.employee_id
+
+
 def create_ticket(
     db: Session,
     employee_id: str,

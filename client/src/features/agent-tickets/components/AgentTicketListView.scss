@@ -1,0 +1,30 @@
+.agent-ticket-list {
+  display: grid;
+  gap: var(--spacing-06);
+}
+
+.agent-ticket-list__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--spacing-05);
+}
+
+.agent-ticket-list__eyebrow {
+  margin: 0 0 var(--spacing-02);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+  letter-spacing: 0.08em;
+}
+
+.agent-ticket-list__subtitle {
+  margin: var(--spacing-02) 0 0;
+  color: var(--color-text-secondary);
+}
+
+.agent-ticket-list__filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--spacing-04);
+}

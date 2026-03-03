@@ -1,8 +1,11 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 
+import { AgentLayout } from '@/layouts/AgentLayout';
 import { EmployeeLayout } from '@/layouts/EmployeeLayout';
 import {
   Demo,
+  AgentTicketDetail,
+  AgentTickets,
   EmployeeTicketCreate,
   EmployeeTicketDetail,
   EmployeeTickets,
@@ -27,6 +30,12 @@ export const AppRoutes = () => (
       <Route path="tickets/new" element={<EmployeeTicketCreate />} />
       <Route path="tickets/:ticketId" element={<EmployeeTicketDetail />} />
     </Route>
+    <Route path="/agent" element={<AgentLayout />}>
+      <Route index element={<AgentTickets />} />
+      <Route path="tickets" element={<AgentTickets />} />
+      <Route path="tickets/:ticketId" element={<AgentTicketDetail />} />
+    </Route>
+    <Route path="/agents" element={<Navigate to="/agent/tickets" replace />} />
     <Route path="*" element={<Navigate to="/" replace />} />
   </Routes>
 );

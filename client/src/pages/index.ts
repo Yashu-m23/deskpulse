@@ -7,3 +7,5 @@ export { Demo } from './Demo';
 export { EmployeeTickets } from './EmployeeTickets';
 export { EmployeeTicketCreate } from './EmployeeTicketCreate';
 export { EmployeeTicketDetail } from './EmployeeTicketDetail';
+export { AgentTickets } from './AgentTickets';
+export { AgentTicketDetail } from './AgentTicketDetail';
