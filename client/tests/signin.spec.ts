@@ -67,6 +67,6 @@ test.describe('Sign in', () => {
     await signIn.submit();
 
     await expect(signIn.errorNotification).toBeVisible();
-    await expect(page.getByText('Invalid email or password.')).toBeVisible();
+    await expect(page.getByText('401 Invalid credentials')).toBeVisible();
   });
 });
