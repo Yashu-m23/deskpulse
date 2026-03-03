@@ -17,7 +17,7 @@ def _seed_policies(db_session: Session) -> None:
             SlaPolicy(priority=Priority.P1, response_hours=1, resolution_hours=4),
             SlaPolicy(priority=Priority.P2, response_hours=4, resolution_hours=24),
             SlaPolicy(priority=Priority.P3, response_hours=8, resolution_hours=72),
-            SlaPolicy(priority=Priority.P4, response_hours=24, resolution_hours=168),
+            SlaPolicy(priority=Priority.P4, response_hours=24, resolution_hours=45),
         ]
     )
     db_session.commit()

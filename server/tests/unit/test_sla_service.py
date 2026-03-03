@@ -47,6 +47,19 @@ def test_compute_due_dates(db_session: Session) -> None:
     assert due_resolution == add_business_hours(created_at, 4, {holiday_date})
 
 
+def test_compute_due_dates_p4_resolution_week(db_session: Session) -> None:
+    db_session.add(SlaPolicy(priority=Priority.P4, response_hours=24, resolution_hours=45))
+    db_session.commit()
+
+    created_at = datetime(2026, 3, 2, 9, 0, tzinfo=timezone.utc)
+    due_response, due_resolution = sla_service.compute_due_dates(
+        db_session, created_at, Priority.P4
+    )
+
+    assert due_response == add_business_hours(created_at, 24, set())
+    assert due_resolution == add_business_hours(created_at, 45, set())
+
+
 def test_recompute_response_due_resets_full_policy(db_session: Session) -> None:
     db_session.add(SlaPolicy(priority=Priority.P1, response_hours=2, resolution_hours=4))
     db_session.commit()

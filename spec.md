@@ -40,13 +40,13 @@ Schemas:
 
 Business Rules:
 - Lifecycle: OPEN → ASSIGNED → IN_PROGRESS → AWAITING_USER → RESOLVED → CLOSED.
-- Response SLA resets on reassignment.
+- Response SLA does not reset on reassignment.
 - Resolution SLA never resets.
 - Business hours only.
 
 SLA:
 - `due_response_at` and `due_resolution_at` set on ticket creation.
-- Reassignment recalculates `due_response_at` with remaining response time.
+- Reassignment does not change `due_response_at`.
 - SLA breach flags computed on read:
   - `response_breached`: now > due_response_at AND first_response_at is null.
   - `resolution_breached`: now > due_resolution_at AND status not CLOSED.
@@ -234,7 +234,7 @@ Behavior:
 
 ## Testing Scenarios
 - SLA due time across weekends.
-- Response SLA reset on reassignment.
+- Response SLA does not reset on reassignment.
 - Resolution SLA stays fixed.
 - P1 auto-assign uses active on-call shift.
 - Breach alerts use on-call team lead.

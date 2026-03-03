@@ -10,7 +10,7 @@ SLA_DEFAULTS: dict[Priority, tuple[int, int]] = {
     Priority.P1: (1, 4),
     Priority.P2: (4, 24),
     Priority.P3: (8, 72),
-    Priority.P4: (24, 168),
+    Priority.P4: (24, 45),
 }
 
 

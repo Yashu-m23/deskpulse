@@ -94,6 +94,23 @@ def reschedule_response_breach(db: Session, ticket: Ticket) -> None:
     )
 
 
+def reschedule_resolution_breach(db: Session, ticket: Ticket) -> None:
+    del db
+    if not _temporal_enabled():
+        return
+
+    workflow_id = _workflow_id(ticket.id, "resolution-breach")
+    _run_async(_cancel_workflow(workflow_id))
+    _run_async(
+        _start_workflow(
+            "ResolutionBreachWorkflow",
+            workflow_id,
+            {"ticket_id": ticket.id, "due_at": ticket.due_resolution_at},
+            reuse_policy=WorkflowIDReusePolicy.ALLOW_DUPLICATE,
+        )
+    )
+
+
 def schedule_auto_close(db: Session, ticket: Ticket) -> None:
     del db
     if not _temporal_enabled():
@@ -206,6 +223,7 @@ def _activity_auto_assign_p1_sync(ticket_id: int) -> None:
             ticket_id=ticket_id,
             assigned_agent_id=assigned_agent_id,
             assigned_by=assigned_by,
+            cancel_p1_auto_assign=False,
         )
         logger.info("Auto-assigned P1 ticket %s to agent %s", ticket_id, assigned_agent_id)
     finally:

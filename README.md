@@ -14,10 +14,10 @@ This repo is a scaffold intended to be built out to the DeskPulse specification.
 
 **Core Features**
 - Ticket lifecycle: Open → Assigned → In Progress → Awaiting User → Resolved → Closed
-- SLA engine: P1=1h/4h, P2=4h/24h, P3=8h/72h, P4=24h/1w
+- SLA engine: P1=1h/4h, P2=4h/24h, P3=8h/72h, P4=24h/1w (45 business hours)
 - Business hours only: 9am–6pm Mon–Fri, weekends excluded
 - Temporal automation: P1 auto-assign in 15 min, breach alerts, auto-close after 3 days
-- Reassignment logic: response clock resets, resolution clock continues
+- Reassignment logic: response clock does not reset, resolution clock continues
 - Asset management: assignments with history
 - Knowledge base: real-time suggestions on ticket subject
 - Mock AD: identity + department/manager lookup

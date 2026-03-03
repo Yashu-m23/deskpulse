@@ -17,7 +17,7 @@ DeskPulse is an internal enterprise IT helpdesk with strict SLA enforcement, bus
 
 3. SLA Engine
 - Business-hours clock utility: 9am–6pm, Mon–Fri, weekends excluded.
-- Response SLA resets on reassignment; resolution SLA never resets.
+- Response SLA does not reset on reassignment; resolution SLA never resets.
 - Deadlines stored as timestamps on tickets and evaluated by automation.
 - Breach state stored on tickets for UI indicators.
 
@@ -80,12 +80,12 @@ DeskPulse is an internal enterprise IT helpdesk with strict SLA enforcement, bus
 ## SLA Model
 - Response and resolution SLAs derived from priority mapping.
 - Each ticket stores: due_response_at, due_resolution_at, response_breached, resolution_breached.
-- Business-hours clock computes due times at creation and reassignment.
-- Reassignment logic: response deadline recalculated, resolution deadline unchanged.
+- Business-hours clock computes due times at creation.
+- Reassignment logic: response deadline unchanged, resolution deadline unchanged.
 
 ## Temporal Workflows
 - P1 Auto-assign workflow: trigger on P1 ticket creation, timer 15 minutes, auto-assign if still unassigned.
-- SLA Breach workflow: trigger on creation or reassignment, timers at response and resolution due timestamps, notify Team Lead and flag breach state.
+- SLA Breach workflow: trigger on creation, timers at response and resolution due timestamps, notify Team Lead and flag breach state.
 - Auto-close workflow: trigger on RESOLVED, timer 3 days, close if no new activity.
 
 ## API Surface (MVP)
