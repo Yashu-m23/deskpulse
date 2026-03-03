@@ -21,7 +21,7 @@ from app.core.schemas import (
     TicketUpdateStatus,
 )
 from app.db.session import get_db
-from app.services import ad_client, kb_articles as kb_service, tickets as ticket_service
+from app.services import ad_client, automation, kb_articles as kb_service, tickets as ticket_service
 
 router = APIRouter(tags=["tickets"], prefix="/tickets")
 
@@ -142,6 +142,7 @@ def assign_ticket(
             assigned_by=payload.assigned_by,
             auth_context=auth_context,
         )
+        automation.cancel_ticket_workflows(ticket.id, ["p1-auto-assign"])
     except ticket_service.TicketNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except ticket_service.TicketAccessDeniedError as exc:

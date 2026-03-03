@@ -202,6 +202,7 @@ def assign_ticket(
     ticket_id: int,
     assigned_agent_id: int,
     assigned_by: int,
+    cancel_p1_auto_assign: bool = True,
     auth_context: AuthContext | None = None,
 ) -> Ticket:
     ticket = _get_ticket(db, ticket_id)
@@ -256,7 +257,6 @@ def assign_ticket(
 
     db.commit()
     db.refresh(ticket)
-    automation.cancel_ticket_workflows(ticket.id, ["p1-auto-assign"])
     return ticket
 
 
@@ -381,12 +381,7 @@ def list_messages(
     ticket = _get_ticket(db, ticket_id)
     if auth_context is not None:
         _authorize_ticket_access(db, ticket, auth_context)
-    return list(
-        db.execute(
-            select(TicketMessage)
-            .where(TicketMessage.ticket_id == ticket_id)
-            .order_by(TicketMessage.created_at.asc())
-        )
-        .scalars()
-        .all()
-    )
+    query = select(TicketMessage).where(TicketMessage.ticket_id == ticket_id)
+    if auth_context is not None and auth_context.active_role == Role.EMPLOYEE:
+        query = query.where(TicketMessage.is_internal_note.is_(False))
+    return list(db.execute(query.order_by(TicketMessage.created_at.asc())).scalars().all())
