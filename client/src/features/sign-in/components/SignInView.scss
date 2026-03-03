@@ -1,0 +1,28 @@
+@use '@carbon/styles/scss/spacing' as *;
+@use '@carbon/styles/scss/breakpoint' as *;
+
+.sign-in-form {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-06;
+}
+
+.sign-in-form__actions {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-04;
+}
+
+.sign-in-form__actions .cds--btn {
+  width: 100%;
+}
+
+.sign-in-form__actions .cds--inline-loading {
+  margin-top: $spacing-02;
+}
+
+@include breakpoint-down('sm') {
+  .sign-in-form {
+    gap: $spacing-05;
+  }
+}

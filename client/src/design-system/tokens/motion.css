@@ -1,1 +1,6 @@
-/* Placeholder: implement client/src/design-system/tokens/motion.css */
+:root {
+  --motion-fast: 120ms;
+  --motion-medium: 200ms;
+  --motion-slow: 320ms;
+  --motion-ease: cubic-bezier(0.2, 0, 0.2, 1);
+}

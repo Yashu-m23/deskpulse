@@ -1,1 +1,1 @@
-// Placeholder: implement client/src/providers/index.ts
+export { ReactQueryProvider } from './ReactQueryProvider';
