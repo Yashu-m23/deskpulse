@@ -18,3 +18,4 @@ export { AdminAssetDetail } from './AdminAssetDetail';
 export { AdminKb } from './AdminKb';
 export { AdminKbEditor } from './AdminKbEditor';
 export { AdminSlaPolicies } from './AdminSlaPolicies';
+export { AdminDashboard } from './AdminDashboard';

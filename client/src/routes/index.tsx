@@ -25,6 +25,7 @@ import {
   AdminKb,
   AdminKbEditor,
   AdminSlaPolicies,
+  AdminDashboard,
 } from '@/pages';
 
 export const AppRoutes = () => (
@@ -54,7 +55,8 @@ export const AppRoutes = () => (
       <Route path="on-call" element={<LeadOnCall />} />
     </Route>
     <Route path="/admin" element={<AdminLayout />}>
-      <Route index element={<Navigate to="/admin/assets" replace />} />
+      <Route index element={<Navigate to="/admin/dashboard" replace />} />
+      <Route path="dashboard" element={<AdminDashboard />} />
       <Route path="assets" element={<AdminAssets />} />
       <Route path="assets/:assetId" element={<AdminAssetDetail />} />
       <Route path="kb" element={<AdminKb />} />
