@@ -1,6 +1,7 @@
 from app.api.routes.ad import router as ad_router
 from app.api.routes.auth import router as auth_router
 from app.api.routes.assets import router as assets_router
+from app.api.routes.admin_dashboard import router as admin_dashboard_router
 from app.api.routes.health import router as health_router
 from app.api.routes.kb_articles import router as kb_articles_router
 from app.api.routes.on_call_shifts import router as on_call_shifts_router
@@ -14,6 +15,7 @@ __all__ = [
     "ad_router",
     "auth_router",
     "assets_router",
+    "admin_dashboard_router",
     "health_router",
     "kb_articles_router",
     "on_call_shifts_router",

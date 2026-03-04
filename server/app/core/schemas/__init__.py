@@ -362,6 +362,64 @@ class TicketSatisfactionCreate(BaseModel):
     submitted_by: int
 
 
+class AdminDashboardRange(BaseModel):
+    start: datetime
+    end: datetime
+
+
+class AdminDashboardTicketsCreated(BaseModel):
+    total: int
+    by_priority: dict[str, int]
+    by_category: dict[str, int]
+
+
+class AdminDashboardTicketsOpen(BaseModel):
+    total: int
+    by_status: dict[str, int]
+    by_priority: dict[str, int]
+
+
+class AdminDashboardSlaBreached(BaseModel):
+    response: int
+    resolution: int
+
+
+class AdminDashboardTickets(BaseModel):
+    created_in_window: AdminDashboardTicketsCreated
+    open_now: AdminDashboardTicketsOpen
+
+
+class AdminDashboardSla(BaseModel):
+    breached_open_now: AdminDashboardSlaBreached
+
+
+class AdminDashboardAssets(BaseModel):
+    total: int
+    assigned: int
+
+
+class AdminDashboardKb(BaseModel):
+    total: int
+    published: int
+
+
+class AdminDashboardSatisfaction(BaseModel):
+    avg_rating: float | None
+    responses: int
+
+
+class AdminDashboardSummary(BaseModel):
+    time_window: str
+    timezone: str
+    generated_at: datetime
+    range: AdminDashboardRange
+    tickets: AdminDashboardTickets
+    sla: AdminDashboardSla
+    assets: AdminDashboardAssets
+    kb: AdminDashboardKb
+    satisfaction: AdminDashboardSatisfaction
+
+
 class TicketSatisfactionRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
