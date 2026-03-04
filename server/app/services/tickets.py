@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from sqlalchemy import false, or_, select
+from sqlalchemy import false, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.auth import AuthContext
@@ -97,6 +97,45 @@ def _authorize_ticket_access(db: Session, ticket: Ticket, auth_context: AuthCont
         return
 
     # IT admin has access to all tickets.
+
+
+def _ticket_filters(
+    db: Session,
+    status: TicketStatus | None,
+    priority: Priority | None,
+    category: Category | None,
+    requester_id: int | None,
+    assigned_agent_id: int | None,
+    auth_context: AuthContext | None,
+) -> list | None:
+    filters: list = []
+    if auth_context is not None:
+        if auth_context.active_role == Role.EMPLOYEE:
+            requester_id = auth_context.user_id
+        elif auth_context.active_role == Role.SUPPORT_AGENT:
+            assigned_agent_id = auth_context.user_id
+        elif auth_context.active_role == Role.TEAM_LEAD:
+            scope = _lead_scope(db, auth_context.user_id)
+            if scope is None:
+                return None
+            department, agent_ids = scope
+            filters.append(
+                or_(
+                    Ticket.routing_department == department,
+                    Ticket.assigned_agent_id.in_(agent_ids) if agent_ids else false(),
+                )
+            )
+    if status is not None:
+        filters.append(Ticket.status == status)
+    if priority is not None:
+        filters.append(Ticket.priority == priority)
+    if category is not None:
+        filters.append(Ticket.category == category)
+    if requester_id is not None:
+        filters.append(Ticket.requester_id == requester_id)
+    if assigned_agent_id is not None:
+        filters.append(Ticket.assigned_agent_id == assigned_agent_id)
+    return filters
 
 
 def _next_ticket_number(db: Session) -> str:
@@ -353,37 +392,34 @@ def list_tickets(
     category: Category | None = None,
     requester_id: int | None = None,
     assigned_agent_id: int | None = None,
+    limit: int = 20,
+    offset: int = 0,
     auth_context: AuthContext | None = None,
-) -> list[Ticket]:
-    query = select(Ticket)
-    if auth_context is not None:
-        if auth_context.active_role == Role.EMPLOYEE:
-            requester_id = auth_context.user_id
-        elif auth_context.active_role == Role.SUPPORT_AGENT:
-            assigned_agent_id = auth_context.user_id
-        elif auth_context.active_role == Role.TEAM_LEAD:
-            scope = _lead_scope(db, auth_context.user_id)
-            if scope is None:
-                return []
-            department, agent_ids = scope
-            query = query.where(
-                or_(
-                    Ticket.routing_department == department,
-                    Ticket.assigned_agent_id.in_(agent_ids) if agent_ids else false(),
-                )
-            )
-    if status is not None:
-        query = query.where(Ticket.status == status)
-    if priority is not None:
-        query = query.where(Ticket.priority == priority)
-    if category is not None:
-        query = query.where(Ticket.category == category)
-    if requester_id is not None:
-        query = query.where(Ticket.requester_id == requester_id)
-    if assigned_agent_id is not None:
-        query = query.where(Ticket.assigned_agent_id == assigned_agent_id)
+) -> tuple[list[Ticket], int]:
+    filters = _ticket_filters(
+        db,
+        status=status,
+        priority=priority,
+        category=category,
+        requester_id=requester_id,
+        assigned_agent_id=assigned_agent_id,
+        auth_context=auth_context,
+    )
+    if filters is None:
+        return [], 0
 
-    return list(db.execute(query.order_by(Ticket.created_at.desc())).scalars().all())
+    count_query = select(func.count()).select_from(Ticket)
+    if filters:
+        count_query = count_query.where(*filters)
+    total = int(db.execute(count_query).scalar_one())
+
+    query = select(Ticket)
+    if filters:
+        query = query.where(*filters)
+    query = query.order_by(Ticket.created_at.desc()).limit(limit).offset(offset)
+
+    tickets = list(db.execute(query).scalars().all())
+    return tickets, total
 
 
 def get_ticket(db: Session, ticket_id: int, auth_context: AuthContext | None = None) -> Ticket:

@@ -22,3 +22,14 @@
   margin: var(--spacing-02) 0 0;
   color: var(--color-text-secondary);
 }
+
+.ticket-list__filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--spacing-04);
+}
+
+.ticket-list__pagination {
+  display: flex;
+  justify-content: flex-end;
+}

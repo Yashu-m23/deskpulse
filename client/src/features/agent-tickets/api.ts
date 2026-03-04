@@ -18,6 +18,8 @@ export const listAgentTickets = (
     status?: TicketStatus | null;
     priority?: Priority | null;
     category?: Category | null;
+    limit?: number;
+    offset?: number;
   },
   token: string
 ) => {
@@ -25,6 +27,8 @@ export const listAgentTickets = (
     status: params.status ?? undefined,
     priority: params.priority ?? undefined,
     category: params.category ?? undefined,
+    limit: params.limit ?? undefined,
+    offset: params.offset ?? undefined,
   });
   return getJson<TicketListResponse>(`/tickets${query}`, token);
 };

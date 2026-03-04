@@ -9,11 +9,20 @@ export const useAgentTicketsQuery = (params: {
   status?: TicketStatus | null;
   priority?: Priority | null;
   category?: Category | null;
+  limit?: number;
+  offset?: number;
 }) => {
   const token = useAuthStore(state => state.token);
 
   return useQuery({
-    queryKey: ['agentTickets', params.status ?? null, params.priority ?? null, params.category ?? null],
+    queryKey: [
+      'agentTickets',
+      params.status ?? null,
+      params.priority ?? null,
+      params.category ?? null,
+      params.limit,
+      params.offset,
+    ],
     queryFn: async () => {
       if (!token) {
         throw new Error('Missing token');
@@ -23,6 +32,8 @@ export const useAgentTicketsQuery = (params: {
           status: params.status ?? undefined,
           priority: params.priority ?? undefined,
           category: params.category ?? undefined,
+          limit: params.limit,
+          offset: params.offset,
         },
         token
       );

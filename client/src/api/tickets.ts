@@ -42,6 +42,8 @@ export interface TicketRead {
 export interface TicketListResponse {
   items: TicketRead[];
   total: number;
+  limit: number;
+  offset: number;
 }
 
 export interface TicketMessageCreate {
@@ -84,6 +86,8 @@ export const listTickets = (
     status?: TicketStatus;
     priority?: Priority;
     category?: Category;
+    limit?: number;
+    offset?: number;
   },
   token: string
 ) => getJson<TicketListResponse>(`/tickets${buildQuery(params)}`, token);

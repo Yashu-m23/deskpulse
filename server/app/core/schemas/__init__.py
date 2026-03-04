@@ -98,6 +98,7 @@ class AdSyncResponse(BaseModel):
     synced: int
     not_found: int
     failed: int
+    skipped: bool = False
 
 
 class SlaPolicyCreate(BaseModel):
@@ -188,6 +189,8 @@ class TicketMessageRead(BaseModel):
 class TicketListResponse(BaseModel):
     items: list[TicketRead]
     total: int
+    limit: int
+    offset: int
 
 
 class TicketMessageListResponse(BaseModel):

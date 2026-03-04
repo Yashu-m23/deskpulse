@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.encoders import jsonable_encoder
 from sqlalchemy.orm import Session
 
@@ -93,22 +93,26 @@ def list_tickets(
     category: Category | None = None,
     requester_id: int | None = None,
     assigned_agent_id: int | None = None,
+    limit: int = Query(20, ge=1, le=100),
+    offset: int = Query(0, ge=0),
     db: Session = Depends(get_db),
     auth_context: AuthContext = Depends(
         require_roles(Role.EMPLOYEE, Role.SUPPORT_AGENT, Role.TEAM_LEAD, Role.IT_ADMIN)
     ),
 ) -> TicketListResponse:
-    tickets = ticket_service.list_tickets(
+    tickets, total = ticket_service.list_tickets(
         db,
         status=status,
         priority=priority,
         category=category,
         requester_id=requester_id,
         assigned_agent_id=assigned_agent_id,
+        limit=limit,
+        offset=offset,
         auth_context=auth_context,
     )
     items = [TicketRead(**_ticket_response(db, ticket)) for ticket in tickets]
-    return TicketListResponse(items=items, total=len(items))
+    return TicketListResponse(items=items, total=total, limit=limit, offset=offset)
 
 
 @router.get("/{ticket_id}", response_model=TicketRead)

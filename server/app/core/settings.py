@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     temporal_namespace: str = "default"
     temporal_task_queue: str = "deskpulse"
     department_routing_map: str = ""
+    ad_sync_shared_secret: str = ""
 
     @property
     def department_routing_map_dict(self) -> dict[str, str]:
