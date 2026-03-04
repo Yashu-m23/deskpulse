@@ -12,7 +12,7 @@ class Settings(BaseSettings):
     app_version: str = "0.1.0"
     app_secret_key: str = "change-me"
     database_url: str = "sqlite:///./local.db"
-    cors_origins: str = "http://localhost:5173"
+    cors_origins: str = "http://localhost:5173,http://localhost:5174"
     mock_ad_base_url: str = "http://localhost:8001"
     temporal_enabled: bool = True
     temporal_address: str = "localhost:7233"
