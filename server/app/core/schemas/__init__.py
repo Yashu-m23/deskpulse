@@ -215,6 +215,31 @@ class TicketAssignmentRead(BaseModel):
     unassigned_at: datetime | None
 
 
+class TicketAssignmentUserRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    employee_id: str
+    first_name: str
+    last_name: str
+
+
+class TicketAssignmentWithUserRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    ticket_id: int
+    assigned_at: datetime
+    unassigned_at: datetime | None
+    assigned_to_user: TicketAssignmentUserRead
+
+
+class TicketAssignmentListResponse(BaseModel):
+    items: list[TicketAssignmentWithUserRead]
+    total: int
+    limit: int
+
+
 class OnCallShiftCreate(BaseModel):
     agent_id: int
     team_lead_id: int | None = None

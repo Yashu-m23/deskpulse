@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react';
 
 import { renderWithProviders } from '@/test-utils';
 
-import { KbBrowserView } from './KbBrowserView';
+import { KbBrowserView } from '@/features/employee-kb/components/KbBrowserView';
 
 const categories = [
   { id: 'all', label: 'All' },

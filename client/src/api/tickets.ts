@@ -66,6 +66,27 @@ export interface TicketMessageListResponse {
   total: number;
 }
 
+export interface TicketAssignmentUserRead {
+  id: number;
+  employee_id: string;
+  first_name: string;
+  last_name: string;
+}
+
+export interface TicketAssignmentWithUserRead {
+  id: number;
+  ticket_id: number;
+  assigned_at: string;
+  unassigned_at?: string | null;
+  assigned_to_user: TicketAssignmentUserRead;
+}
+
+export interface TicketAssignmentListResponse {
+  items: TicketAssignmentWithUserRead[];
+  total: number;
+  limit: number;
+}
+
 const buildQuery = (params: Record<string, string | number | undefined | null>) => {
   const search = new URLSearchParams();
   Object.entries(params).forEach(([key, value]) => {
@@ -100,3 +121,6 @@ export const listTicketMessages = (ticketId: number, token: string) =>
 
 export const addTicketMessage = (ticketId: number, payload: TicketMessageCreate, token: string) =>
   postJson<TicketMessageRead, TicketMessageCreate>(`/tickets/${ticketId}/messages`, payload, token);
+
+export const listTicketAssignments = (ticketId: number, token: string) =>
+  getJson<TicketAssignmentListResponse>(`/tickets/${ticketId}/assignments`, token);

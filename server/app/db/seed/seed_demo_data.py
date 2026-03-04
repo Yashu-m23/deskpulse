@@ -34,9 +34,32 @@ def seed_users_from_ad(db: Session, count: int = 50) -> None:
                 db.commit()
 
 
+def seed_support_org_roles(db: Session) -> None:
+    # Promote a stable Support org for team lead assignment tests.
+    lead = (
+        db.query(User)
+        .filter(User.employee_id == "EMP-0001", User.is_active.is_(True))
+        .first()
+    )
+    if lead is not None:
+        lead.role = Role.TEAM_LEAD
+
+    agents = (
+        db.query(User)
+        .filter(User.employee_id.in_([f"EMP-{i:04d}" for i in range(6, 11)]))
+        .all()
+    )
+    for agent in agents:
+        if agent.is_active:
+            agent.role = Role.SUPPORT_AGENT
+
+    db.commit()
+
+
 def seed_on_call_shifts(db: Session) -> None:
-    existing = db.query(OnCallShift).first()
-    if existing is not None:
+    desired_count = 6
+    existing_shifts = db.query(OnCallShift).order_by(OnCallShift.starts_at).all()
+    if len(existing_shifts) >= desired_count:
         return
 
     agents = (
@@ -57,8 +80,12 @@ def seed_on_call_shifts(db: Session) -> None:
     now = datetime.now(timezone.utc)
     lead = leads[0] if leads else None
     shifts = []
-    for idx, agent in enumerate(agents[:3]):
-        start = now + timedelta(hours=idx * 8)
+    base_start = max([shift.ends_at for shift in existing_shifts], default=now)
+    if base_start < now:
+        base_start = now
+    for idx in range(len(existing_shifts), desired_count):
+        agent = agents[idx % len(agents)]
+        start = base_start + timedelta(hours=(idx - len(existing_shifts)) * 8)
         end = start + timedelta(hours=8)
         shifts.append(
             OnCallShift(
@@ -178,6 +205,7 @@ def main() -> None:
         seed_holidays(db)
         seed_sla_policies(db)
         seed_users_from_ad(db, count=50)
+        seed_support_org_roles(db)
         seed_on_call_shifts(db)
         seed_assets(db, count=12)
         seed_asset_assignments(db, count=5)

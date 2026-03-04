@@ -36,10 +36,21 @@ def seed_users(db: Session, count: int = 100) -> None:
         first_name = f"User{i}"
         last_name = f"Test{i}"
         email = f"user{i:04d}@example.com"
-        department = DEPARTMENTS[(i - 1) % len(DEPARTMENTS)]
+        # Ensure a stable IT org for lead + agents to enable team lead assignment tests.
+        if i == 1:
+            department = "IT"
+        elif 6 <= i <= 10:
+            department = "IT"
+        else:
+            department = DEPARTMENTS[(i - 1) % len(DEPARTMENTS)]
         title = TITLES[(i - 1) % len(TITLES)]
         location = LOCATIONS[(i - 1) % len(LOCATIONS)]
-        manager_employee_id = None if i <= 5 else f"EMP-{((i - 1) % 5) + 1:04d}"
+        if i == 1:
+            manager_employee_id = None
+        elif 6 <= i <= 10:
+            manager_employee_id = "EMP-0001"
+        else:
+            manager_employee_id = None if i <= 5 else f"EMP-{((i - 1) % 5) + 1:04d}"
 
         db.add(
             AdUser(

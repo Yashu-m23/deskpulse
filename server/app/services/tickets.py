@@ -439,3 +439,31 @@ def list_messages(
     if auth_context is not None and auth_context.active_role == Role.EMPLOYEE:
         query = query.where(TicketMessage.is_internal_note.is_(False))
     return list(db.execute(query.order_by(TicketMessage.created_at.asc())).scalars().all())
+
+
+def list_ticket_assignments(
+    db: Session,
+    ticket_id: int,
+    auth_context: AuthContext | None,
+    limit: int = 10,
+) -> tuple[list[tuple[TicketAssignment, User]], int]:
+    ticket = _get_ticket(db, ticket_id)
+    if auth_context is None:
+        raise TicketAccessDeniedError("Ticket access denied")
+    _authorize_ticket_access(db, ticket, auth_context)
+
+    total = db.execute(
+        select(func.count())
+        .select_from(TicketAssignment)
+        .where(TicketAssignment.ticket_id == ticket_id)
+    ).scalar_one()
+
+    stmt = (
+        select(TicketAssignment, User)
+        .join(User, User.id == TicketAssignment.assigned_to)
+        .where(TicketAssignment.ticket_id == ticket_id)
+        .order_by(TicketAssignment.assigned_at.desc())
+        .limit(limit)
+    )
+    rows = db.execute(stmt).all()
+    return [(row[0], row[1]) for row in rows], total

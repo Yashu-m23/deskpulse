@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 
-import { useDebouncedValue } from './useDebouncedValue';
+import { useDebouncedValue } from '@/features/employee-tickets/hooks/useDebouncedValue';
 
 describe('useDebouncedValue', () => {
   it('updates value after delay', () => {

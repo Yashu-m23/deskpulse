@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 
 import { renderWithProviders } from '@/test-utils';
 
-import { TicketMessageComposer } from './TicketMessageComposer';
+import { TicketMessageComposer } from '@/features/employee-tickets/components/TicketMessageComposer';
 
 describe('TicketMessageComposer', () => {
   it('renders internal note toggle when enabled', async () => {

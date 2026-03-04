@@ -3,7 +3,7 @@ import { vi } from 'vitest';
 
 import { renderWithProviders } from '@/test-utils';
 
-import { KbArticleCard } from './KbArticleCard';
+import { KbArticleCard } from '@/features/employee-kb/components/KbArticleCard';
 
 const article = {
   id: 1,

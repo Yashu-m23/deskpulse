@@ -5,10 +5,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 import { useAuthStore } from '@/stores/authStore';
 
-import { useAgentTicketsQuery } from './useAgentTicketsQuery';
+import { useAgentTicketsQuery } from '@/features/agent-tickets/hooks/useAgentTicketsQuery';
 
 const listAgentTicketsMock = vi.fn();
-vi.mock('../api', () => ({
+vi.mock('@/features/agent-tickets/api', () => ({
   listAgentTickets: (...args: unknown[]) => listAgentTicketsMock(...args),
 }));
 

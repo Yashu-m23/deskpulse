@@ -6,7 +6,7 @@ import { ApiError } from '@/api/http';
 import { useAuthStore } from '@/stores/authStore';
 import { renderWithProviders } from '@/test-utils';
 
-import { TicketCreateContainer } from './TicketCreateContainer';
+import { TicketCreateContainer } from '@/features/employee-tickets/containers/TicketCreateContainer';
 
 vi.mock('@/api/kb', () => ({
   suggestKbArticles: vi.fn(async () => ({ items: [], total: 0 })),

@@ -2,8 +2,8 @@ import { fireEvent, screen } from '@testing-library/react';
 
 import { renderWithProviders } from '@/test-utils';
 
-import type { KbArticleRead } from '../types';
-import { KbSuggestionPanel } from './KbSuggestionPanel';
+import type { KbArticleRead } from '@/features/employee-tickets/types';
+import { KbSuggestionPanel } from '@/features/employee-tickets/components/KbSuggestionPanel';
 
 const buildArticle = (overrides: Partial<KbArticleRead> = {}): KbArticleRead => ({
   id: 1,
