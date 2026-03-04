@@ -10,7 +10,14 @@ import {
   SideNavItems,
   SideNavLink,
 } from '@carbon/react';
-import { Book, Dashboard, InventoryManagement, Time, UserAvatar } from '@carbon/icons-react';
+import {
+  Book,
+  Dashboard,
+  FaceSatisfied,
+  InventoryManagement,
+  Time,
+  UserAvatar,
+} from '@carbon/icons-react';
 
 import { useAuthStore } from '@/stores/authStore';
 
@@ -21,6 +28,7 @@ const NAV_ITEMS = [
   { label: 'Assets', to: '/admin/assets', icon: InventoryManagement },
   { label: 'Knowledge Base', to: '/admin/kb', icon: Book },
   { label: 'SLA Policies', to: '/admin/sla-policies', icon: Time },
+  { label: 'Satisfaction', to: '/admin/satisfaction', icon: FaceSatisfied },
 ];
 
 export const AdminLayout = () => {

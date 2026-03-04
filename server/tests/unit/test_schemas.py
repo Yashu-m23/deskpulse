@@ -130,10 +130,10 @@ def test_kb_article_update_allows_partial() -> None:
 
 
 def test_ticket_satisfaction_create_valid() -> None:
-    model = TicketSatisfactionCreate(ticket_id=10, rating=5, comment=None, submitted_by=3)
+    model = TicketSatisfactionCreate(rating=5, comment=None)
     assert model.rating == 5
 
 
 def test_ticket_satisfaction_create_invalid_rating() -> None:
     with pytest.raises(ValidationError):
-        TicketSatisfactionCreate(ticket_id=10, rating=0, comment=None, submitted_by=3)
+        TicketSatisfactionCreate(rating=0, comment=None)

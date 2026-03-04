@@ -1,0 +1,10 @@
+.star-rating {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.star-rating__button {
+  min-width: unset;
+  padding: var(--space-2);
+}

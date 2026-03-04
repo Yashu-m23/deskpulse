@@ -11,3 +11,30 @@
 .ticket-detail__section h2 {
   margin: 0;
 }
+
+.ticket-detail__rate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-04);
+  padding: var(--spacing-04);
+  border-radius: var(--radius-md);
+  background: var(--layer-01, #f4f4f4);
+}
+
+.ticket-detail__rate p {
+  margin: 0;
+}
+
+.ticket-detail__rate-subtitle {
+  margin-top: var(--spacing-02);
+  color: var(--text-secondary, #525252);
+}
+
+.ticket-detail__satisfaction {
+  display: grid;
+  gap: var(--spacing-03);
+  padding: var(--spacing-04);
+  border-radius: var(--radius-md);
+  background: var(--layer-01, #f4f4f4);
+}

@@ -10,7 +10,7 @@ import {
   SideNavItems,
   SideNavLink,
 } from '@carbon/react';
-import { Calendar, Ticket, UserAvatar } from '@carbon/icons-react';
+import { Calendar, FaceSatisfied, Ticket, UserAvatar } from '@carbon/icons-react';
 
 import { useAuthStore } from '@/stores/authStore';
 
@@ -19,6 +19,7 @@ import './LeadLayout.scss';
 const NAV_ITEMS = [
   { label: 'Team tickets', to: '/lead/tickets', icon: Ticket },
   { label: 'On-call schedule', to: '/lead/on-call', icon: Calendar },
+  { label: 'Satisfaction', to: '/lead/satisfaction', icon: FaceSatisfied },
 ];
 
 export const LeadLayout = () => {

@@ -142,6 +142,14 @@ test.describe('Employee tickets', () => {
       });
     });
 
+    await page.route(`${API_BASE}/tickets/99/satisfaction`, async route => {
+      await route.fulfill({
+        status: 404,
+        contentType: 'application/json',
+        body: JSON.stringify({ detail: 'Not found' }),
+      });
+    });
+
     await page.route(`${API_BASE}/tickets/99/messages`, async route => {
       await route.fulfill({
         status: 200,
@@ -233,6 +241,14 @@ test.describe('Employee tickets', () => {
         status: 200,
         contentType: 'application/json',
         body: JSON.stringify({ items: [], total: 0 }),
+      });
+    });
+
+    await page.route(`${API_BASE}/tickets/21/satisfaction`, async route => {
+      await route.fulfill({
+        status: 404,
+        contentType: 'application/json',
+        body: JSON.stringify({ detail: 'Not found' }),
       });
     });
 
