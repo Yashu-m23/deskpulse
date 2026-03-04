@@ -10,6 +10,17 @@ class SlaPolicyNotFoundError(Exception):
     pass
 
 
+def validate_policy_hours(response_hours: int, resolution_hours: int) -> dict[str, str]:
+    errors: dict[str, str] = {}
+    if response_hours < 1:
+        errors["response_hours"] = "Must be >= 1"
+    if resolution_hours < 1:
+        errors["resolution_hours"] = "Must be >= 1"
+    if response_hours >= 1 and resolution_hours >= 1 and response_hours > resolution_hours:
+        errors["response_hours"] = "Must be <= resolution_hours"
+    return errors
+
+
 def list_policies(db: Session) -> list[SlaPolicy]:
     return db.query(SlaPolicy).order_by(SlaPolicy.priority).all()
 

@@ -94,8 +94,8 @@ class SlaPolicyCreate(BaseModel):
 
 
 class SlaPolicyUpdate(BaseModel):
-    response_hours: Annotated[int, Field(ge=1)]
-    resolution_hours: Annotated[int, Field(ge=1)]
+    response_hours: int
+    resolution_hours: int
 
 
 class SlaPolicyRead(BaseModel):

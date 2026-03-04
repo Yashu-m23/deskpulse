@@ -71,3 +71,17 @@ export const patchJson = async <T, B = unknown>(
 
   return handleResponse<T>(response);
 };
+
+export const putJson = async <T, B = unknown>(
+  path: string,
+  body: B,
+  token?: string
+): Promise<T> => {
+  const response = await fetch(`${baseUrl}${path}`, {
+    method: 'PUT',
+    headers: buildHeaders(token),
+    body: JSON.stringify(body),
+  });
+
+  return handleResponse<T>(response);
+};

@@ -14,3 +14,4 @@ export { AdminAssetsPageModel } from './AdminAssetsPageModel';
 export { AdminAssetDetailPageModel } from './AdminAssetDetailPageModel';
 export { AdminKbPageModel } from './AdminKbPageModel';
 export { AdminKbEditorPageModel } from './AdminKbEditorPageModel';
+export { AdminSlaPoliciesPageModel } from './AdminSlaPoliciesPageModel';

@@ -1,0 +1,16 @@
+.sla-table__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sla-table__input {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.sla-table__row-error {
+  color: var(--cds-support-error, #da1e28);
+  font-size: 0.85rem;
+}
