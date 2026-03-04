@@ -1,0 +1,28 @@
+.admin-kb-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.admin-kb-list__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.admin-kb-list__eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+  margin-bottom: 0.25rem;
+}
+
+.admin-kb-list__subtitle {
+  color: var(--color-text-secondary);
+}
+
+.admin-kb-list__pagination {
+  display: flex;
+  justify-content: flex-end;
+}

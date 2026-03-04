@@ -33,10 +33,6 @@ def create_article(
     db: Session = Depends(get_db),
     auth_context: AuthContext = Depends(require_roles(Role.IT_ADMIN)),
 ) -> KbArticleRead:
-    if payload.created_by != auth_context.user_id:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="Created_by must be the caller"
-        )
     try:
         article = kb_service.create_article(db, payload, auth_context=auth_context)
     except Exception as exc:  # noqa: BLE001
@@ -48,18 +44,32 @@ def create_article(
 def list_articles(
     category: Category | None = None,
     is_published: bool | None = None,
+    query: str | None = None,
+    limit: int | None = None,
+    offset: int | None = None,
     db: Session = Depends(get_db),
     auth_context: AuthContext = Depends(
         require_roles(Role.EMPLOYEE, Role.SUPPORT_AGENT, Role.TEAM_LEAD, Role.IT_ADMIN)
     ),
 ) -> KbArticleListResponse:
-    del auth_context
     try:
-        articles = kb_service.list_articles(db, category=category, is_published=is_published)
+        effective_published = is_published if auth_context.active_role is Role.IT_ADMIN else True
+        articles, total = kb_service.list_articles(
+            db,
+            category=category,
+            is_published=effective_published,
+            query=query,
+            limit=limit,
+            offset=offset,
+        )
     except Exception as exc:  # noqa: BLE001
         raise _handle_service_error(exc) from exc
     items = [KbArticleRead.model_validate(article) for article in articles]
-    return KbArticleListResponse(items=items, total=len(items))
+    resolved_limit = limit if limit is not None else len(items)
+    resolved_offset = offset if offset is not None else 0
+    return KbArticleListResponse(
+        items=items, total=total, limit=resolved_limit, offset=resolved_offset
+    )
 
 
 @router.get("/suggest", response_model=KbArticleSuggestResponse)
@@ -88,11 +98,12 @@ def get_article(
         require_roles(Role.EMPLOYEE, Role.SUPPORT_AGENT, Role.TEAM_LEAD, Role.IT_ADMIN)
     ),
 ) -> KbArticleRead:
-    del auth_context
     try:
         article = kb_service.get_article(db, article_id)
     except Exception as exc:  # noqa: BLE001
         raise _handle_service_error(exc) from exc
+    if not article.is_published and auth_context.active_role is not Role.IT_ADMIN:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="KB article not found")
     return KbArticleRead.model_validate(article)
 
 

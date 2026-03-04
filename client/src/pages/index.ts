@@ -15,3 +15,5 @@ export { LeadTicketDetail } from './LeadTicketDetail';
 export { LeadOnCall } from './LeadOnCall';
 export { AdminAssets } from './AdminAssets';
 export { AdminAssetDetail } from './AdminAssetDetail';
+export { AdminKb } from './AdminKb';
+export { AdminKbEditor } from './AdminKbEditor';

@@ -1,0 +1,12 @@
+.admin-kb-filters {
+  display: grid;
+  grid-template-columns: minmax(260px, 1.5fr) repeat(2, minmax(200px, 1fr)) auto;
+  gap: 1rem;
+  align-items: end;
+}
+
+@media (max-width: 960px) {
+  .admin-kb-filters {
+    grid-template-columns: 1fr;
+  }
+}

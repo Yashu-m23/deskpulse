@@ -22,6 +22,8 @@ import {
   LeadOnCall,
   AdminAssets,
   AdminAssetDetail,
+  AdminKb,
+  AdminKbEditor,
 } from '@/pages';
 
 export const AppRoutes = () => (
@@ -54,6 +56,9 @@ export const AppRoutes = () => (
       <Route index element={<Navigate to="/admin/assets" replace />} />
       <Route path="assets" element={<AdminAssets />} />
       <Route path="assets/:assetId" element={<AdminAssetDetail />} />
+      <Route path="kb" element={<AdminKb />} />
+      <Route path="kb/new" element={<AdminKbEditor />} />
+      <Route path="kb/:articleId" element={<AdminKbEditor />} />
     </Route>
     <Route path="/agents" element={<Navigate to="/agent/tickets" replace />} />
     <Route path="*" element={<Navigate to="/" replace />} />

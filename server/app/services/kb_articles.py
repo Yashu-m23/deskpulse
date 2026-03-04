@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from sqlalchemy import select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.auth import AuthContext
@@ -32,6 +32,11 @@ def _authorize(auth_context: AuthContext | None) -> None:
         raise KbArticleAccessDeniedError("KB access denied")
 
 
+def _validate_required_text(value: str, field: str) -> None:
+    if not value or not value.strip():
+        raise ValueError(f"{field} must not be empty")
+
+
 def _get_article(db: Session, article_id: int) -> KbArticle:
     article = db.get(KbArticle, article_id)
     if article is None:
@@ -43,6 +48,10 @@ def create_article(
     db: Session, payload: KbArticleCreate, auth_context: AuthContext | None = None
 ) -> KbArticle:
     _authorize(auth_context)
+    if auth_context is None:
+        raise KbArticleAccessDeniedError("KB access denied")
+    _validate_required_text(payload.title, "Title")
+    _validate_required_text(payload.content, "Content")
     article = KbArticle(
         title=payload.title,
         content=payload.content,
@@ -50,7 +59,7 @@ def create_article(
         search_keywords=payload.search_keywords,
         search_vector=payload.search_vector,
         is_published=payload.is_published,
-        created_by=payload.created_by,
+        created_by=auth_context.user_id,
     )
     db.add(article)
     db.commit()
@@ -59,15 +68,41 @@ def create_article(
 
 
 def list_articles(
-    db: Session, category: Category | None = None, is_published: bool | None = None
-) -> list[KbArticle]:
-    stmt = select(KbArticle)
+    db: Session,
+    category: Category | None = None,
+    is_published: bool | None = None,
+    query: str | None = None,
+    limit: int | None = None,
+    offset: int | None = None,
+) -> tuple[list[KbArticle], int]:
+    filters = []
     if category is not None:
-        stmt = stmt.where(KbArticle.category == category)
+        filters.append(KbArticle.category == category)
     if is_published is not None:
-        stmt = stmt.where(KbArticle.is_published == is_published)
-    stmt = stmt.order_by(KbArticle.created_at.desc())
-    return list(db.execute(stmt).scalars())
+        filters.append(KbArticle.is_published == is_published)
+    if query:
+        normalized = _normalize_query(query)
+        if normalized:
+            pattern = f"%{normalized}%"
+            filters.append(
+                or_(
+                    KbArticle.title.ilike(pattern),
+                    KbArticle.content.ilike(pattern),
+                    KbArticle.search_keywords.ilike(pattern),
+                )
+            )
+
+    count_stmt = select(func.count()).select_from(KbArticle).where(*filters)
+    total = db.execute(count_stmt).scalar_one()
+
+    stmt = select(KbArticle).where(*filters)
+    stmt = stmt.order_by(KbArticle.updated_at.desc(), KbArticle.id.desc())
+    if offset:
+        stmt = stmt.offset(offset)
+    if limit:
+        stmt = stmt.limit(limit)
+    items = list(db.execute(stmt).scalars())
+    return items, total
 
 
 def get_article(db: Session, article_id: int) -> KbArticle:
@@ -84,8 +119,10 @@ def update_article(
     article = _get_article(db, article_id)
 
     if payload.title is not None:
+        _validate_required_text(payload.title, "Title")
         article.title = payload.title
     if payload.content is not None:
+        _validate_required_text(payload.content, "Content")
         article.content = payload.content
     if payload.category is not None:
         article.category = payload.category

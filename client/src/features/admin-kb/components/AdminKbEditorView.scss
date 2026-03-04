@@ -1,0 +1,34 @@
+.admin-kb-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.admin-kb-editor__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.admin-kb-editor__eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+  margin-bottom: 0.25rem;
+}
+
+.admin-kb-editor__subtitle {
+  color: var(--color-text-secondary);
+}
+
+.admin-kb-editor__form {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 900px;
+}
+
+.admin-kb-editor__actions {
+  display: flex;
+  gap: 1rem;
+}
