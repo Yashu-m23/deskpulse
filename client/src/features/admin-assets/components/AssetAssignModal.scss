@@ -1,0 +1,20 @@
+.asset-assign-modal__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.asset-assign-modal__current {
+  font-size: 0.9rem;
+  color: #525252;
+}
+
+.asset-assign-modal__helper {
+  color: #da1e28;
+  font-size: 0.85rem;
+}
+
+.asset-assign-modal__hint {
+  color: #6f6f6f;
+  font-size: 0.85rem;
+}

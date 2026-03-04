@@ -7,3 +7,6 @@ export type TicketStatus =
   | 'AWAITING_USER'
   | 'RESOLVED'
   | 'CLOSED';
+
+export type AssetType = 'LAPTOP' | 'MONITOR' | 'PERIPHERAL';
+export type AssetStatus = 'AVAILABLE' | 'ASSIGNED' | 'RETIRED';

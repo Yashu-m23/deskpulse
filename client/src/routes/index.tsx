@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { AgentLayout } from '@/layouts/AgentLayout';
 import { EmployeeLayout } from '@/layouts/EmployeeLayout';
 import { LeadLayout } from '@/layouts/LeadLayout';
+import { AdminLayout } from '@/layouts/AdminLayout';
 import {
   Demo,
   AgentTicketDetail,
@@ -18,6 +19,8 @@ import {
   LeadTickets,
   LeadTicketDetail,
   LeadOnCall,
+  AdminAssets,
+  AdminAssetDetail,
 } from '@/pages';
 
 export const AppRoutes = () => (
@@ -44,6 +47,11 @@ export const AppRoutes = () => (
       <Route path="tickets" element={<LeadTickets />} />
       <Route path="tickets/:ticketId" element={<LeadTicketDetail />} />
       <Route path="on-call" element={<LeadOnCall />} />
+    </Route>
+    <Route path="/admin" element={<AdminLayout />}>
+      <Route index element={<Navigate to="/admin/assets" replace />} />
+      <Route path="assets" element={<AdminAssets />} />
+      <Route path="assets/:assetId" element={<AdminAssetDetail />} />
     </Route>
     <Route path="/agents" element={<Navigate to="/agent/tickets" replace />} />
     <Route path="*" element={<Navigate to="/" replace />} />

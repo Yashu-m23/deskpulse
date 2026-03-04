@@ -9,3 +9,5 @@ export { LeadTicketDetailPageModel } from './LeadTicketDetailPageModel';
 export { LeadOnCallPageModel } from './LeadOnCallPageModel';
 export { ShowcasePageModel } from './ShowcasePageModel';
 export { SignInPageModel } from './SignInPageModel';
+export { AdminAssetsPageModel } from './AdminAssetsPageModel';
+export { AdminAssetDetailPageModel } from './AdminAssetDetailPageModel';

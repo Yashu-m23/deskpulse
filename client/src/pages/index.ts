@@ -12,3 +12,5 @@ export { SignUpSuccess } from './SignUpSuccess';
 export { LeadTickets } from './LeadTickets';
 export { LeadTicketDetail } from './LeadTicketDetail';
 export { LeadOnCall } from './LeadOnCall';
+export { AdminAssets } from './AdminAssets';
+export { AdminAssetDetail } from './AdminAssetDetail';

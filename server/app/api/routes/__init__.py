@@ -8,6 +8,7 @@ from app.api.routes.satisfaction import router as satisfaction_router
 from app.api.routes.sla_policies import router as sla_policies_router
 from app.api.routes.teams import router as teams_router
 from app.api.routes.tickets import router as tickets_router
+from app.api.routes.users import router as users_router
 
 __all__ = [
     "ad_router",
@@ -20,4 +21,5 @@ __all__ = [
     "sla_policies_router",
     "teams_router",
     "tickets_router",
+    "users_router",
 ]

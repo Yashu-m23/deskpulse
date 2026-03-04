@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.db.models import User
@@ -51,3 +52,22 @@ def upsert_user_from_ad(db: Session, ad_user: AdUser, visited: set[str] | None =
     db.commit()
     db.refresh(user)
     return user
+
+
+def search_users(db: Session, query: str, active_only: bool = True) -> list[User]:
+    trimmed = query.strip()
+    if not trimmed:
+        return []
+    pattern = f"%{trimmed}%"
+    stmt = select(User).where(
+        or_(
+            User.employee_id.ilike(pattern),
+            User.email.ilike(pattern),
+            User.first_name.ilike(pattern),
+            User.last_name.ilike(pattern),
+        )
+    )
+    if active_only:
+        stmt = stmt.where(User.is_active.is_(True))
+    stmt = stmt.order_by(User.last_name.asc(), User.first_name.asc()).limit(20)
+    return list(db.execute(stmt).scalars())

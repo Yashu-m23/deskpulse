@@ -1,9 +1,13 @@
 export { Button } from './Button';
 export { Checkbox } from './Checkbox';
+export { ComboBox } from './ComboBox';
 export { Dropdown } from './Dropdown';
 export { InlineLoading } from './InlineLoading';
 export { InlineNotification } from './InlineNotification';
+export { Modal, ComposedModal, ModalBody, ModalFooter, ModalHeader } from './Modal';
 export { PasswordInput } from './PasswordInput';
+export { Pagination } from './Pagination';
+export { Search } from './Search';
 export { Tag } from './Tag';
 export { TextArea } from './TextArea';
 export { TextInput } from './TextInput';
@@ -11,10 +15,14 @@ export { Tile } from './Tile';
 
 export type { ButtonProps } from './Button';
 export type { CheckboxProps } from './Checkbox';
+export type { ComboBoxProps } from './ComboBox';
 export type { DropdownProps } from './Dropdown';
 export type { InlineLoadingProps } from './InlineLoading';
 export type { InlineNotificationProps } from './InlineNotification';
+export type { ModalProps } from './Modal';
 export type { PasswordInputProps } from './PasswordInput';
+export type { PaginationProps } from './Pagination';
+export type { SearchProps } from './Search';
 export type { TagProps } from './Tag';
 export type { TextAreaProps } from './TextArea';
 export type { TextInputProps } from './TextInput';
