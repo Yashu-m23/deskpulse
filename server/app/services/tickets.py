@@ -216,12 +216,9 @@ def assign_ticket(
 ) -> Ticket:
     ticket = _get_ticket(db, ticket_id)
     now = datetime.now(timezone.utc)
-    if auth_context is not None and auth_context.active_role not in {
-        Role.TEAM_LEAD,
-        Role.IT_ADMIN,
-    }:
-        raise TicketAccessDeniedError("Ticket access denied")
-    if auth_context is not None and auth_context.active_role == Role.TEAM_LEAD:
+    if auth_context is not None:
+        if auth_context.active_role != Role.TEAM_LEAD:
+            raise TicketAccessDeniedError("Ticket access denied")
         scope = _lead_scope(db, auth_context.user_id)
         if scope is None:
             raise TicketAccessDeniedError("Ticket access denied")
@@ -234,6 +231,18 @@ def assign_ticket(
             or assigned_user.role != Role.SUPPORT_AGENT
             or not assigned_user.is_active
             or assigned_user.department != department
+        ):
+            raise TicketAccessDeniedError("Ticket access denied")
+    else:
+        assigned_user = db.get(User, assigned_agent_id)
+        if (
+            assigned_user is None
+            or assigned_user.role != Role.SUPPORT_AGENT
+            or not assigned_user.is_active
+            or (
+                ticket.routing_department is not None
+                and assigned_user.department != ticket.routing_department
+            )
         ):
             raise TicketAccessDeniedError("Ticket access denied")
 

@@ -369,10 +369,8 @@ class KbArticleSuggestResponse(BaseModel):
 
 
 class TicketSatisfactionCreate(BaseModel):
-    ticket_id: int
     rating: Annotated[int, Field(ge=1, le=5)]
-    comment: str | None = None
-    submitted_by: int
+    comment: Annotated[str | None, Field(max_length=500)] = None
 
 
 class AdminDashboardRange(BaseModel):
@@ -445,10 +443,30 @@ class TicketSatisfactionRead(BaseModel):
 
 class SatisfactionSummaryItem(BaseModel):
     assignee_id: int | None
+    assignee_name: str | None
     average_rating: float
     total_responses: int
 
 
 class SatisfactionSummaryResponse(BaseModel):
     items: list[SatisfactionSummaryItem]
+    total: int
+
+
+class TicketSatisfactionDetail(BaseModel):
+    ticket_id: int
+    ticket_number: str
+    subject: str
+    status: TicketStatus
+    requester_id: int
+    assignee_id: int | None
+    assignee_name: str | None
+    rating: int
+    comment: str | None
+    submitted_by: int
+    submitted_at: datetime
+
+
+class SatisfactionResponseListResponse(BaseModel):
+    items: list[TicketSatisfactionDetail]
     total: int

@@ -8,6 +8,7 @@ import { useAuthStore } from '@/stores/authStore';
 
 import { AccessDeniedState, TicketDetailView } from '../components';
 import { useTicketMessagesQuery, useTicketMessageMutation, useTicketQuery } from '../hooks';
+import { useTicketSatisfactionQuery } from '@/features/satisfaction/hooks';
 
 export const TicketDetailContainer = () => {
   const navigate = useNavigate();
@@ -19,10 +20,14 @@ export const TicketDetailContainer = () => {
   const parsedTicketId = Number(ticketId);
   const validTicketId = Number.isFinite(parsedTicketId) ? parsedTicketId : undefined;
   const { data: ticket, isLoading, error } = useTicketQuery(validTicketId);
+  const satisfactionQuery = useTicketSatisfactionQuery(validTicketId);
   const messagesQuery = useTicketMessagesQuery(validTicketId);
   const messageMutation = useTicketMessageMutation(validTicketId);
 
   const apiError = error as ApiError | null;
+  const satisfactionError = satisfactionQuery.error as ApiError | null;
+  const satisfaction =
+    satisfactionError?.status === 404 ? null : satisfactionQuery.data ?? null;
   const visibleMessages = useMemo(() => {
     const items = messagesQuery.data?.items ?? [];
     return items.filter(message => !message.is_internal_note);
@@ -76,9 +81,14 @@ export const TicketDetailContainer = () => {
     <TicketDetailView
       ticket={ticket}
       messages={visibleMessages}
-      isLoading={isLoading || messagesQuery.isLoading}
+      isLoading={isLoading || messagesQuery.isLoading || satisfactionQuery.isLoading}
       error={apiError ? 'Unable to load ticket details.' : null}
       onBack={() => navigate('/employee/tickets')}
+      showRateSupport={ticket?.status === 'RESOLVED' || ticket?.status === 'CLOSED'}
+      onRateSupport={() => navigate(`/employee/surveys/${parsedTicketId}`)}
+      isRateDisabled={Boolean(satisfaction)}
+      rateLabel={satisfaction ? 'Feedback submitted' : 'Rate support'}
+      satisfaction={satisfaction}
       replyValue={replyValue}
       onReplyChange={setReplyValue}
       onReplySubmit={handleReplySubmit}

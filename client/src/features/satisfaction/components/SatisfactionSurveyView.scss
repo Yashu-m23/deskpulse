@@ -1,0 +1,50 @@
+.satisfaction-survey {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.satisfaction-survey__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.satisfaction-survey__header h2 {
+  margin: 0 0 var(--space-2);
+}
+
+.satisfaction-survey__header p {
+  margin: 0;
+}
+
+.satisfaction-survey__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.satisfaction-survey__rating {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.satisfaction-survey__label {
+  font-weight: 600;
+}
+
+.satisfaction-survey__actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.satisfaction-survey__success {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.satisfaction-survey__success h3 {
+  margin: 0;
+}

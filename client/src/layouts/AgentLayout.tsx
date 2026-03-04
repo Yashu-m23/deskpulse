@@ -10,13 +10,16 @@ import {
   SideNavItems,
   SideNavLink,
 } from '@carbon/react';
-import { Ticket, UserAvatar } from '@carbon/icons-react';
+import { FaceSatisfied, Ticket, UserAvatar } from '@carbon/icons-react';
 
 import { useAuthStore } from '@/stores/authStore';
 
 import './AgentLayout.scss';
 
-const NAV_ITEMS = [{ label: 'My queue', to: '/agent/tickets', icon: Ticket }];
+const NAV_ITEMS = [
+  { label: 'My queue', to: '/agent/tickets', icon: Ticket },
+  { label: 'Satisfaction', to: '/agent/satisfaction', icon: FaceSatisfied },
+];
 
 export const AgentLayout = () => {
   const location = useLocation();

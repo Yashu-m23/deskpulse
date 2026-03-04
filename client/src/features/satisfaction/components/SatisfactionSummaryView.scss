@@ -1,0 +1,32 @@
+.satisfaction-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.satisfaction-summary__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.satisfaction-summary__eyebrow {
+  margin: 0;
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.satisfaction-summary__subtitle {
+  margin-top: var(--space-2);
+}
+
+.satisfaction-summary__rating {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.satisfaction-summary__responses h2 {
+  margin: 0 0 var(--space-4);
+}
