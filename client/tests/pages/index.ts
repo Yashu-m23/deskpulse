@@ -12,3 +12,5 @@ export { ShowcasePageModel } from './ShowcasePageModel';
 export { SignInPageModel } from './SignInPageModel';
 export { AdminAssetsPageModel } from './AdminAssetsPageModel';
 export { AdminAssetDetailPageModel } from './AdminAssetDetailPageModel';
+export { AdminKbPageModel } from './AdminKbPageModel';
+export { AdminKbEditorPageModel } from './AdminKbEditorPageModel';

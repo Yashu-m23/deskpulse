@@ -1,13 +1,16 @@
 import { useMemo } from 'react';
 import { NavLink, Outlet, useLocation, Navigate } from 'react-router-dom';
 import { Content, Header, HeaderName, SideNav, SideNavItems, SideNavLink } from '@carbon/react';
-import { InventoryManagement } from '@carbon/icons-react';
+import { Book, InventoryManagement } from '@carbon/icons-react';
 
 import { useAuthStore } from '@/stores/authStore';
 
 import './AdminLayout.scss';
 
-const NAV_ITEMS = [{ label: 'Assets', to: '/admin/assets', icon: InventoryManagement }];
+const NAV_ITEMS = [
+  { label: 'Assets', to: '/admin/assets', icon: InventoryManagement },
+  { label: 'Knowledge Base', to: '/admin/kb', icon: Book },
+];
 
 export const AdminLayout = () => {
   const location = useLocation();

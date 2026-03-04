@@ -120,7 +120,6 @@ def test_kb_article_create_valid() -> None:
         search_keywords="password, reset",
         search_vector=None,
         is_published=True,
-        created_by=1,
     )
     assert model.is_published is True
 

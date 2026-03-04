@@ -87,3 +87,17 @@ def test_suggest_empty_query_returns_empty():
         assert kb_articles.suggest_articles(db, query="a", category=None) == []
     finally:
         db.close()
+
+
+def test_list_articles_search_and_pagination():
+    SessionLocal = _setup_db()
+    db = SessionLocal()
+    try:
+        _seed_article(db, title="VPN Reset", content="network steps", search_keywords="vpn")
+        _seed_article(db, title="Laptop Fix", content="hardware steps", search_keywords="laptop")
+
+        items, total = kb_articles.list_articles(db, query="steps", limit=1, offset=0)
+        assert total == 2
+        assert len(items) == 1
+    finally:
+        db.close()

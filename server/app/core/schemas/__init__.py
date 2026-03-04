@@ -317,7 +317,6 @@ class KbArticleCreate(BaseModel):
     search_keywords: str | None = None
     search_vector: str | None = None
     is_published: bool = False
-    created_by: int
 
 
 class KbArticleUpdate(BaseModel):
@@ -347,6 +346,8 @@ class KbArticleRead(BaseModel):
 class KbArticleListResponse(BaseModel):
     items: list[KbArticleRead]
     total: int
+    limit: int
+    offset: int
 
 
 class KbArticleSuggestResponse(BaseModel):
