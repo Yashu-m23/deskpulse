@@ -12,6 +12,19 @@
   gap: var(--spacing-05);
 }
 
+.profile-view__title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-03);
+}
+
+.profile-view__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-secondary);
+}
+
 .profile-view__title {
   margin: 0;
 }
@@ -24,6 +37,16 @@
 .profile-view__card {
   display: grid;
   gap: var(--spacing-05);
+  padding: var(--spacing-06);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.profile-view__details {
+  display: grid;
+  gap: var(--spacing-05);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .profile-view__field {
@@ -57,5 +80,9 @@
   .profile-view__header {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .profile-view__details {
+    grid-template-columns: 1fr;
   }
 }

@@ -1,3 +1,5 @@
+import { UserAvatar } from '@carbon/icons-react';
+
 import { Button, Dropdown, InlineLoading, InlineNotification, Tile } from '@/design-system';
 import { getRoleLabel } from '@/utils/roles';
 
@@ -31,7 +33,12 @@ export const ProfileView = ({
   <div className="profile-view">
     <div className="profile-view__header">
       <div>
-        <h1 className="profile-view__title">Profile</h1>
+        <div className="profile-view__title-row">
+          <span className="profile-view__icon">
+            <UserAvatar size={32} />
+          </span>
+          <h1 className="profile-view__title">Profile</h1>
+        </div>
         <p className="profile-view__subtitle">Review your details and manage role access.</p>
       </div>
       <Button kind="ghost" size="sm" onClick={onBack}>
@@ -50,21 +57,23 @@ export const ProfileView = ({
     ) : null}
 
     <Tile className="profile-view__card">
-      <div className="profile-view__field">
-        <span className="profile-view__label">Name</span>
-        <span className="profile-view__value">{summary.name}</span>
-      </div>
-      <div className="profile-view__field">
-        <span className="profile-view__label">Email</span>
-        <span className="profile-view__value">{summary.email}</span>
-      </div>
-      <div className="profile-view__field">
-        <span className="profile-view__label">Employee ID</span>
-        <span className="profile-view__value">{summary.employeeId}</span>
-      </div>
-      <div className="profile-view__field">
-        <span className="profile-view__label">Current role</span>
-        <span className="profile-view__value">{getRoleLabel(summary.activeRole)}</span>
+      <div className="profile-view__details">
+        <div className="profile-view__field">
+          <span className="profile-view__label">Name</span>
+          <span className="profile-view__value">{summary.name}</span>
+        </div>
+        <div className="profile-view__field">
+          <span className="profile-view__label">Email</span>
+          <span className="profile-view__value">{summary.email}</span>
+        </div>
+        <div className="profile-view__field">
+          <span className="profile-view__label">Employee ID</span>
+          <span className="profile-view__value">{summary.employeeId}</span>
+        </div>
+        <div className="profile-view__field">
+          <span className="profile-view__label">Current role</span>
+          <span className="profile-view__value">{getRoleLabel(summary.activeRole)}</span>
+        </div>
       </div>
     </Tile>
 
