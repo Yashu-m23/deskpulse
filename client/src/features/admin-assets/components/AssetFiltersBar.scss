@@ -1,0 +1,10 @@
+.asset-filters-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  align-items: end;
+}
+
+.asset-filters-bar .cds--btn {
+  width: 100%;
+}

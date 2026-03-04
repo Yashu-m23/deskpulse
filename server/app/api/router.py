@@ -11,6 +11,7 @@ from app.api.routes import (
     sla_policies_router,
     teams_router,
     tickets_router,
+    users_router,
 )
 
 api_router = APIRouter()
@@ -24,3 +25,4 @@ api_router.include_router(satisfaction_router)
 api_router.include_router(sla_policies_router)
 api_router.include_router(teams_router)
 api_router.include_router(tickets_router)
+api_router.include_router(users_router)

@@ -26,7 +26,7 @@ const getRoleRedirect = (role: SignInFormValues['activeRole']) => {
     return '/lead/tickets';
   }
   if (role === 'IT_ADMIN') {
-    return '/home';
+    return '/admin/assets';
   }
   return '/';
 };

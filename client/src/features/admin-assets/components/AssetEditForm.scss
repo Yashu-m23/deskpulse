@@ -1,0 +1,16 @@
+.asset-edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.asset-edit-form__actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.asset-edit-form__hint {
+  color: #6f6f6f;
+  font-size: 0.85rem;
+}

@@ -1,0 +1,28 @@
+.admin-assets-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.admin-assets-list__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.admin-assets-list__eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #6f6f6f;
+  font-size: 0.75rem;
+  margin-bottom: 0.25rem;
+}
+
+.admin-assets-list__subtitle {
+  color: #525252;
+}
+
+.admin-assets-list__pagination {
+  display: flex;
+  justify-content: flex-end;
+}

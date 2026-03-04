@@ -6,12 +6,14 @@ interface AccessDeniedStateProps {
   title?: string;
   subtitle?: string;
   onBack?: () => void;
+  backLabel?: string;
 }
 
 export const AccessDeniedState = ({
   title = 'Access denied',
   subtitle = 'You do not have access to this ticket.',
   onBack,
+  backLabel = 'Back to tickets',
 }: AccessDeniedStateProps) => (
   <div className="access-denied-state">
     <InlineNotification
@@ -23,7 +25,7 @@ export const AccessDeniedState = ({
     />
     {onBack ? (
       <Button kind="ghost" onClick={onBack} size="sm">
-        Back to tickets
+        {backLabel}
       </Button>
     ) : null}
   </div>

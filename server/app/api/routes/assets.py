@@ -1,11 +1,12 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.api.deps import require_roles
 from app.core.auth import AuthContext
-from app.core.enums import Role
+from app.core.enums import AssetStatus, AssetType, Role
 from app.core.schemas import (
     AssetAssign,
     AssetAssignmentListResponse,
@@ -16,6 +17,7 @@ from app.core.schemas import (
     AssetListResponse,
     AssetRead,
     AssetUpdate,
+    UserRead,
 )
 from app.db.session import get_db
 from app.services import assets as asset_service
@@ -24,6 +26,10 @@ router = APIRouter(tags=["assets"], prefix="/assets")
 
 
 def _handle_service_error(exc: Exception) -> HTTPException:
+    if isinstance(exc, IntegrityError):
+        return HTTPException(
+            status_code=status.HTTP_409_CONFLICT, detail="Asset tag already exists"
+        )
     if isinstance(exc, asset_service.AssetNotFoundError):
         return HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc))
     if isinstance(exc, asset_service.AssetAccessDeniedError):
@@ -54,15 +60,33 @@ def create_asset(
 
 @router.get("", response_model=AssetListResponse)
 def list_assets(
+    status: AssetStatus | None = None,
+    type: AssetType | None = None,
+    search: str | None = None,
+    assigned_to: int | None = None,
+    limit: int = 25,
+    offset: int = 0,
     db: Session = Depends(get_db),
     auth_context: AuthContext = Depends(require_roles(Role.IT_ADMIN)),
 ) -> AssetListResponse:
     try:
-        assets = asset_service.list_assets(db)
+        assets, total = asset_service.list_assets(
+            db,
+            status=status,
+            type=type,
+            search=search,
+            assigned_to=assigned_to,
+            limit=limit,
+            offset=offset,
+        )
     except Exception as exc:  # noqa: BLE001
         raise _handle_service_error(exc) from exc
-    items = [AssetRead.model_validate(asset) for asset in assets]
-    return AssetListResponse(items=items, total=len(items))
+    items = []
+    for asset, owner in assets:
+        item = AssetRead.model_validate(asset)
+        current_owner = UserRead.model_validate(owner) if owner is not None else None
+        items.append(item.model_copy(update={"current_owner": current_owner}))
+    return AssetListResponse(items=items, total=total)
 
 
 @router.get("/{asset_id}", response_model=AssetRead)
@@ -72,10 +96,11 @@ def get_asset(
     auth_context: AuthContext = Depends(require_roles(Role.IT_ADMIN)),
 ) -> AssetRead:
     try:
-        asset = asset_service.get_asset(db, asset_id)
+        asset, owner = asset_service.get_asset_with_owner(db, asset_id)
     except Exception as exc:  # noqa: BLE001
         raise _handle_service_error(exc) from exc
-    return AssetRead.model_validate(asset)
+    current_owner = UserRead.model_validate(owner) if owner is not None else None
+    return AssetRead.model_validate(asset).model_copy(update={"current_owner": current_owner})
 
 
 @router.patch("/{asset_id}", response_model=AssetRead)

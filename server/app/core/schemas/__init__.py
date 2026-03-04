@@ -260,6 +260,8 @@ class AssetRead(BaseModel):
     serial_number: str
     status: AssetStatus
     created_at: datetime
+    updated_at: datetime
+    current_owner: UserRead | None = None
 
 
 class AssetListResponse(BaseModel):

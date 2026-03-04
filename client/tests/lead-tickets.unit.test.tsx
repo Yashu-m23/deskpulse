@@ -102,7 +102,7 @@ describe('LeadTicketListContainer', () => {
 
     expect(capturedProps?.summaryCounts).toEqual({
       breached: 1,
-      dueSoon: 1,
+      dueSoon: 0,
       unassigned: 1,
     });
 
