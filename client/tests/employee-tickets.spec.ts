@@ -47,7 +47,7 @@ test.describe('Employee tickets', () => {
             {
               id: 3,
               title: 'Resetting a locked device',
-              content: '...',
+              content: 'Step 1: Hold power. Step 2: Restart.',
               category: 'HARDWARE',
               search_keywords: null,
               search_vector: null,
@@ -151,6 +151,8 @@ test.describe('Employee tickets', () => {
     await createPage.goto();
     await createPage.fillSubject("Laptop won't boot");
     await createPage.fillDescription('Device shows a blank screen.');
+    await page.getByRole('button', { name: 'See content' }).click();
+    await expect(page.getByText('Step 1: Hold power.')).toBeVisible();
     await createPage.submitButton.click();
 
     await expect(page.getByLabel('Proceed anyway')).toBeVisible();

@@ -38,9 +38,37 @@
   background: var(--color-surface);
 }
 
+.kb-panel__item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--spacing-03);
+}
+
+.kb-panel__item-text {
+  display: grid;
+  gap: var(--spacing-01);
+}
+
+.kb-panel__actions {
+  display: flex;
+  align-items: center;
+}
+
 .kb-panel__item span {
   color: var(--color-text-secondary);
   font-size: 0.75rem;
+}
+
+.kb-panel__content {
+  margin-top: var(--spacing-02);
+  padding: var(--spacing-03);
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--color-border);
+  background: var(--color-surface-alt, #f4f4f4);
+  white-space: pre-wrap;
+  font-size: 0.875rem;
+  color: var(--color-text-primary);
 }
 
 .kb-panel__empty {
