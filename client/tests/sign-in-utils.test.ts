@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ApiError } from '@/api/http';
 
-import { mapSignInError } from './utils';
+import { mapSignInError } from '@/features/sign-in/utils';
 
 describe('mapSignInError', () => {
   it('maps 401 to invalid credentials message', () => {

@@ -5,10 +5,10 @@ import type { ReactNode } from 'react';
 
 import { useAuthStore } from '@/stores/authStore';
 
-import { useTicketStatusMutation } from './useTicketStatusMutation';
+import { useTicketStatusMutation } from '@/features/agent-tickets/hooks/useTicketStatusMutation';
 
 const updateTicketStatusMock = vi.fn();
-vi.mock('../api', () => ({
+vi.mock('@/features/agent-tickets/api', () => ({
   updateTicketStatus: (...args: unknown[]) => updateTicketStatusMock(...args),
 }));
 

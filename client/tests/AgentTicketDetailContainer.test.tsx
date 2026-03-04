@@ -6,7 +6,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { renderWithProviders } from '@/test-utils';
 import { Route, Routes } from 'react-router-dom';
 
-import { AgentTicketDetailContainer } from './AgentTicketDetailContainer';
+import { AgentTicketDetailContainer } from '@/features/agent-tickets/containers/AgentTicketDetailContainer';
 
 const getTicketMock = vi.fn();
 const listTicketMessagesMock = vi.fn();
@@ -18,7 +18,7 @@ vi.mock('@/api/tickets', () => ({
   listTicketMessages: (...args: unknown[]) => listTicketMessagesMock(...args),
 }));
 
-vi.mock('../api', () => ({
+vi.mock('@/features/agent-tickets/api', () => ({
   addAgentTicketMessage: (...args: unknown[]) => addAgentTicketMessageMock(...args),
   updateTicketStatus: (...args: unknown[]) => updateTicketStatusMock(...args),
   listAgentTickets: vi.fn(),

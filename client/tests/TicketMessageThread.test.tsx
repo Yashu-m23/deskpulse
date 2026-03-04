@@ -3,7 +3,7 @@ import { screen } from '@testing-library/react';
 
 import { renderWithProviders } from '@/test-utils';
 
-import { TicketMessageThread } from './TicketMessageThread';
+import { TicketMessageThread } from '@/features/employee-tickets/components/TicketMessageThread';
 
 const messages = [
   {
