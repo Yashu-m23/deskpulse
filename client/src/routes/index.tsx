@@ -4,6 +4,7 @@ import { AgentLayout } from '@/layouts/AgentLayout';
 import { EmployeeLayout } from '@/layouts/EmployeeLayout';
 import { LeadLayout } from '@/layouts/LeadLayout';
 import { AdminLayout } from '@/layouts/AdminLayout';
+import { ProfileLayout } from '@/layouts/ProfileLayout';
 import {
   Demo,
   AgentTicketDetail,
@@ -17,6 +18,7 @@ import {
   SignIn,
   SignUp,
   SignUpSuccess,
+  Profile,
   LeadTickets,
   LeadTicketDetail,
   LeadOnCall,
@@ -35,6 +37,9 @@ export const AppRoutes = () => (
     <Route path="/sign-in" element={<SignIn />} />
     <Route path="/signup" element={<SignUp />} />
     <Route path="/signup-success" element={<SignUpSuccess />} />
+    <Route path="/profile" element={<ProfileLayout />}>
+      <Route index element={<Profile />} />
+    </Route>
     <Route path="/demo" element={<Demo />} />
     <Route path="/employee" element={<EmployeeLayout />}>
       <Route index element={<EmployeeTickets />} />

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { useAuthStore } from './authStore';
+import { useAuthStore } from '@/stores/authStore';
 
 const createStorage = (): Storage => {
   let store: Record<string, string> = {};
@@ -34,6 +34,9 @@ beforeEach(() => {
     userId: null,
     employeeId: null,
     email: null,
+    firstName: null,
+    lastName: null,
+    allowedRoles: [],
     storedRole: null,
     activeRole: null,
     isAuthenticated: false,
@@ -56,6 +59,9 @@ describe('authStore', () => {
       userId: 10,
       employeeId: 'EMP-0010',
       email: 'agent@company.com',
+      firstName: 'Avery',
+      lastName: 'Agent',
+      allowedRoles: ['EMPLOYEE', 'SUPPORT_AGENT'],
       storedRole: 'SUPPORT_AGENT',
       activeRole: 'SUPPORT_AGENT',
     });
@@ -64,8 +70,21 @@ describe('authStore', () => {
     expect(state.userId).toBe(10);
     expect(state.employeeId).toBe('EMP-0010');
     expect(state.email).toBe('agent@company.com');
+    expect(state.firstName).toBe('Avery');
+    expect(state.lastName).toBe('Agent');
+    expect(state.allowedRoles).toEqual(['EMPLOYEE', 'SUPPORT_AGENT']);
     expect(state.storedRole).toBe('SUPPORT_AGENT');
     expect(state.activeRole).toBe('SUPPORT_AGENT');
+  });
+
+  it('sets session token and active role', () => {
+    const { setSession } = useAuthStore.getState();
+    setSession({ token: 'next-token', activeRole: 'EMPLOYEE' });
+
+    const state = useAuthStore.getState();
+    expect(state.token).toBe('next-token');
+    expect(state.activeRole).toBe('EMPLOYEE');
+    expect(state.isAuthenticated).toBe(true);
   });
 
   it('clears auth state', () => {
@@ -74,6 +93,9 @@ describe('authStore', () => {
       userId: 1,
       employeeId: 'EMP-0001',
       email: 'user@company.com',
+      firstName: 'Test',
+      lastName: 'User',
+      allowedRoles: ['EMPLOYEE'],
       storedRole: 'EMPLOYEE',
       activeRole: 'EMPLOYEE',
       isAuthenticated: true,
@@ -87,6 +109,9 @@ describe('authStore', () => {
     expect(state.userId).toBeNull();
     expect(state.employeeId).toBeNull();
     expect(state.email).toBeNull();
+    expect(state.firstName).toBeNull();
+    expect(state.lastName).toBeNull();
+    expect(state.allowedRoles).toEqual([]);
     expect(state.storedRole).toBeNull();
     expect(state.activeRole).toBeNull();
     expect(state.isAuthenticated).toBe(false);

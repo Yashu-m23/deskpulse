@@ -75,6 +75,9 @@ def test_rejects_non_closed_ticket():
             email=requester.email,
             stored_role=Role.EMPLOYEE,
             active_role=Role.EMPLOYEE,
+            allowed_roles=[Role.EMPLOYEE],
+            first_name=requester.first_name,
+            last_name=requester.last_name,
         )
         payload = TicketSatisfactionCreate(
             ticket_id=ticket.id, rating=5, comment=None, submitted_by=requester.id
@@ -114,6 +117,9 @@ def test_rejects_non_requester():
             email=other.email,
             stored_role=Role.EMPLOYEE,
             active_role=Role.EMPLOYEE,
+            allowed_roles=[Role.EMPLOYEE],
+            first_name=other.first_name,
+            last_name=other.last_name,
         )
         payload = TicketSatisfactionCreate(
             ticket_id=ticket.id, rating=4, comment=None, submitted_by=other.id
@@ -142,6 +148,9 @@ def test_rejects_duplicate_submission():
             email=requester.email,
             stored_role=Role.EMPLOYEE,
             active_role=Role.EMPLOYEE,
+            allowed_roles=[Role.EMPLOYEE],
+            first_name=requester.first_name,
+            last_name=requester.last_name,
         )
         payload = TicketSatisfactionCreate(
             ticket_id=ticket.id, rating=3, comment=None, submitted_by=requester.id
@@ -168,6 +177,9 @@ def test_submit_satisfaction_success():
             email=requester.email,
             stored_role=Role.EMPLOYEE,
             active_role=Role.EMPLOYEE,
+            allowed_roles=[Role.EMPLOYEE],
+            first_name=requester.first_name,
+            last_name=requester.last_name,
         )
         payload = TicketSatisfactionCreate(
             ticket_id=ticket.id, rating=5, comment="Great", submitted_by=requester.id

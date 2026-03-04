@@ -16,3 +16,4 @@ export { AdminKbPageModel } from './AdminKbPageModel';
 export { AdminKbEditorPageModel } from './AdminKbEditorPageModel';
 export { AdminSlaPoliciesPageModel } from './AdminSlaPoliciesPageModel';
 export { AdminDashboardPageModel } from './AdminDashboardPageModel';
+export { ProfilePageModel } from './ProfilePageModel';

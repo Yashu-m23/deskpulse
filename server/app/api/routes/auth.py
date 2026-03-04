@@ -6,7 +6,13 @@ from sqlalchemy.orm import Session
 from app.core.auth import encode_token
 from app.api.deps import get_current_user_context
 from app.core.auth import AuthContext
-from app.core.schemas import AuthMeResponse, LoginRequest, LoginResponse
+from app.core.schemas import (
+    AuthMeResponse,
+    LoginRequest,
+    LoginResponse,
+    SwitchRoleRequest,
+    SwitchRoleResponse,
+)
 from app.db.session import get_db
 from app.services import auth as auth_service
 
@@ -51,4 +57,23 @@ def me(auth_context: AuthContext = Depends(get_current_user_context)) -> AuthMeR
         email=auth_context.email,
         stored_role=auth_context.stored_role,
         active_role=auth_context.active_role,
+        allowed_roles=auth_context.allowed_roles,
+        first_name=auth_context.first_name,
+        last_name=auth_context.last_name,
     )
+
+
+@router.post("/switch-role", response_model=SwitchRoleResponse)
+def switch_role(
+    payload: SwitchRoleRequest,
+    auth_context: AuthContext = Depends(get_current_user_context),
+) -> SwitchRoleResponse:
+    if payload.active_role not in auth_context.allowed_roles:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Role not permitted")
+
+    token = encode_token(
+        user_id=auth_context.user_id,
+        active_role=payload.active_role,
+        email=auth_context.email,
+    )
+    return SwitchRoleResponse(access_token=token, active_role=payload.active_role)
