@@ -2,6 +2,7 @@ export { BasePageModel } from './BasePageModel';
 export { AgentTicketDetailPageModel } from './AgentTicketDetailPageModel';
 export { AgentTicketsPageModel } from './AgentTicketsPageModel';
 export { EmployeeTicketCreatePageModel } from './EmployeeTicketCreatePageModel';
+export { EmployeeKbPageModel } from './EmployeeKbPageModel';
 export { EmployeeTicketDetailPageModel } from './EmployeeTicketDetailPageModel';
 export { EmployeeTicketsPageModel } from './EmployeeTicketsPageModel';
 export { LeadTicketsPageModel } from './LeadTicketsPageModel';
