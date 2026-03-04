@@ -9,6 +9,8 @@ export const useTicketsQuery = (params: {
   status?: TicketStatus;
   priority?: Priority;
   category?: Category;
+  limit?: number;
+  offset?: number;
 }) => {
   const token = useAuthStore(state => state.token);
 
@@ -19,6 +21,8 @@ export const useTicketsQuery = (params: {
       params.status,
       params.priority,
       params.category,
+      params.limit,
+      params.offset,
     ],
     queryFn: async () => {
       if (!token) {
@@ -30,6 +34,8 @@ export const useTicketsQuery = (params: {
           status: params.status,
           priority: params.priority,
           category: params.category,
+          limit: params.limit,
+          offset: params.offset,
         },
         token
       );

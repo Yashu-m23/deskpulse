@@ -1,4 +1,4 @@
-import { Dropdown, InlineNotification } from '@/design-system';
+import { Dropdown, InlineNotification, Pagination } from '@/design-system';
 import type { Category, Priority, TicketRead, TicketStatus } from '../types';
 import { EmptyState } from '@/features/employee-tickets/components';
 import { TicketListTable } from '@/features/employee-tickets/components';
@@ -12,6 +12,9 @@ interface FilterOption<T> {
 
 interface AgentTicketListViewProps {
   tickets: TicketRead[];
+  total: number;
+  page: number;
+  pageSize: number;
   error?: string | null;
   status: TicketStatus | null;
   priority: Priority | null;
@@ -19,6 +22,7 @@ interface AgentTicketListViewProps {
   onStatusChange: (value: TicketStatus | null) => void;
   onPriorityChange: (value: Priority | null) => void;
   onCategoryChange: (value: Category | null) => void;
+  onPageChange: (page: number, pageSize: number) => void;
   onView: (ticketId: number) => void;
 }
 
@@ -48,6 +52,9 @@ const categoryOptions: FilterOption<Category>[] = [
 
 export const AgentTicketListView = ({
   tickets,
+  total,
+  page,
+  pageSize,
   error,
   status,
   priority,
@@ -55,6 +62,7 @@ export const AgentTicketListView = ({
   onStatusChange,
   onPriorityChange,
   onCategoryChange,
+  onPageChange,
   onView,
 }: AgentTicketListViewProps) => (
   <div className="agent-ticket-list">
@@ -119,5 +127,17 @@ export const AgentTicketListView = ({
     ) : null}
 
     {tickets.length > 0 ? <TicketListTable tickets={tickets} onView={onView} /> : null}
+
+    <div className="agent-ticket-list__pagination">
+      <Pagination
+        page={page}
+        pageSize={pageSize}
+        pageSizes={[10, 20, 50]}
+        totalItems={total}
+        onChange={({ page: nextPage, pageSize: nextPageSize }) =>
+          onPageChange(nextPage, nextPageSize)
+        }
+      />
+    </div>
   </div>
 );

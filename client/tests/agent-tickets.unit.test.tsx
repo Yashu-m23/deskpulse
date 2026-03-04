@@ -3,11 +3,10 @@ import { screen, waitFor } from '@testing-library/react';
 
 import { useAuthStore } from '@/stores/authStore';
 import { renderWithProviders } from '@/test-utils';
-
-import { AgentTicketListContainer } from './AgentTicketListContainer';
+import { AgentTicketListContainer } from '@/features/agent-tickets';
 
 const listAgentTicketsMock = vi.fn();
-vi.mock('../api', () => ({
+vi.mock('@/features/agent-tickets/api', () => ({
   listAgentTickets: (...args: unknown[]) => listAgentTicketsMock(...args),
 }));
 
@@ -36,6 +35,8 @@ beforeEach(() => {
       },
     ],
     total: 1,
+    limit: 20,
+    offset: 0,
   });
   useAuthStore.setState({
     token: 'token',

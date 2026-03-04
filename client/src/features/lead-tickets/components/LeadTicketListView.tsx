@@ -1,4 +1,4 @@
-import { Dropdown, InlineNotification } from '@/design-system';
+import { Dropdown, InlineNotification, Pagination } from '@/design-system';
 import type { Category, Priority, TicketStatus, TicketRead, SlaFilter } from '../types';
 import { EmptyState } from '@/features/employee-tickets/components';
 
@@ -24,6 +24,9 @@ type AssigneeFilter = 'ALL' | 'UNASSIGNED';
 
 interface LeadTicketListViewProps {
   tickets: TicketRead[];
+  total: number;
+  page: number;
+  pageSize: number;
   error?: string | null;
   status: TicketStatus | null;
   priority: Priority | null;
@@ -38,6 +41,7 @@ interface LeadTicketListViewProps {
   onSlaFilterChange: (value: SlaFilter) => void;
   onAssigneeFilterChange: (value: AssigneeFilter) => void;
   onSummaryFilterChange: (filter: SummaryFilter) => void;
+  onPageChange: (page: number, pageSize: number) => void;
   onView: (ticketId: number) => void;
 }
 
@@ -80,6 +84,9 @@ const assigneeOptions: FilterOption<AssigneeFilter>[] = [
 
 export const LeadTicketListView = ({
   tickets,
+  total,
+  page,
+  pageSize,
   error,
   status,
   priority,
@@ -94,6 +101,7 @@ export const LeadTicketListView = ({
   onSlaFilterChange,
   onAssigneeFilterChange,
   onSummaryFilterChange,
+  onPageChange,
   onView,
 }: LeadTicketListViewProps) => (
   <div className="lead-ticket-list">
@@ -186,5 +194,17 @@ export const LeadTicketListView = ({
     ) : null}
 
     {tickets.length > 0 ? <LeadTicketListTable tickets={tickets} onView={onView} /> : null}
+
+    <div className="lead-ticket-list__pagination">
+      <Pagination
+        page={page}
+        pageSize={pageSize}
+        pageSizes={[10, 20, 50]}
+        totalItems={total}
+        onChange={({ page: nextPage, pageSize: nextPageSize }) =>
+          onPageChange(nextPage, nextPageSize)
+        }
+      />
+    </div>
   </div>
 );

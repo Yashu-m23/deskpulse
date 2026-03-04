@@ -49,13 +49,23 @@ type SummaryFilter = 'BREACHED' | 'DUE_SOON' | 'UNASSIGNED' | null;
 export const LeadTicketListContainer = () => {
   const navigate = useNavigate();
   const token = useAuthStore(state => state.token);
-  const { data, isLoading, error } = useLeadTicketsQuery();
 
   const [status, setStatus] = useState<TicketStatus | null>(null);
   const [priority, setPriority] = useState<Priority | null>(null);
   const [category, setCategory] = useState<Category | null>(null);
   const [slaFilter, setSlaFilter] = useState<SlaFilter>('ALL');
   const [assigneeFilter, setAssigneeFilter] = useState<AssigneeFilter>('ALL');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
+
+  const offset = (page - 1) * pageSize;
+  const { data, isLoading, error } = useLeadTicketsQuery({
+    status,
+    priority,
+    category,
+    limit: pageSize,
+    offset,
+  });
 
   const tickets = useMemo(() => data?.items ?? [], [data?.items]);
   const now = NOW;
@@ -124,6 +134,7 @@ export const LeadTicketListContainer = () => {
   const errorMessage = error ? 'Unable to load team tickets right now.' : null;
 
   const handleSummaryFilterChange = (filter: SummaryFilter) => {
+    setPage(1);
     if (filter === 'UNASSIGNED') {
       setAssigneeFilter(filter ? 'UNASSIGNED' : 'ALL');
       return;
@@ -143,6 +154,9 @@ export const LeadTicketListContainer = () => {
   return (
     <LeadTicketListView
       tickets={filteredTickets}
+      total={data?.total ?? 0}
+      page={page}
+      pageSize={pageSize}
       error={errorMessage}
       status={status}
       priority={priority}
@@ -151,12 +165,31 @@ export const LeadTicketListContainer = () => {
       assigneeFilter={assigneeFilter}
       summaryCounts={summaryCounts}
       activeSummaryFilter={activeSummaryFilter}
-      onStatusChange={setStatus}
-      onPriorityChange={setPriority}
-      onCategoryChange={setCategory}
-      onSlaFilterChange={setSlaFilter}
-      onAssigneeFilterChange={setAssigneeFilter}
+      onStatusChange={value => {
+        setStatus(value);
+        setPage(1);
+      }}
+      onPriorityChange={value => {
+        setPriority(value);
+        setPage(1);
+      }}
+      onCategoryChange={value => {
+        setCategory(value);
+        setPage(1);
+      }}
+      onSlaFilterChange={value => {
+        setSlaFilter(value);
+        setPage(1);
+      }}
+      onAssigneeFilterChange={value => {
+        setAssigneeFilter(value);
+        setPage(1);
+      }}
       onSummaryFilterChange={handleSummaryFilterChange}
+      onPageChange={(nextPage, nextPageSize) => {
+        setPage(nextPage);
+        setPageSize(nextPageSize);
+      }}
       onView={ticketId => navigate(`/lead/tickets/${ticketId}`)}
     />
   );

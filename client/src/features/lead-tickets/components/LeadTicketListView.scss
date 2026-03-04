@@ -26,3 +26,8 @@
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: var(--spacing-04);
 }
+
+.lead-ticket-list__pagination {
+  display: flex;
+  justify-content: flex-end;
+}

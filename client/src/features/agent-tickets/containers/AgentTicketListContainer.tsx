@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
 import { DataTableSkeleton, InlineNotification } from '@/design-system';
@@ -23,12 +23,21 @@ export const AgentTicketListContainer = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const token = useAuthStore(state => state.token);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
 
   const status = parseParam(searchParams.get('status'), statusValues);
   const priority = parseParam(searchParams.get('priority'), priorityValues);
   const category = parseParam(searchParams.get('category'), categoryValues);
 
-  const { data, isLoading, error } = useAgentTicketsQuery({ status, priority, category });
+  const offset = (page - 1) * pageSize;
+  const { data, isLoading, error } = useAgentTicketsQuery({
+    status,
+    priority,
+    category,
+    limit: pageSize,
+    offset,
+  });
 
   const errorMessage = useMemo(() => {
     if (!error) {
@@ -60,11 +69,15 @@ export const AgentTicketListContainer = () => {
       next.delete(key);
     }
     setSearchParams(next, { replace: true });
+    setPage(1);
   };
 
   return (
     <AgentTicketListView
       tickets={data?.items ?? []}
+      total={data?.total ?? 0}
+      page={page}
+      pageSize={pageSize}
       error={errorMessage}
       status={status}
       priority={priority}
@@ -72,6 +85,10 @@ export const AgentTicketListContainer = () => {
       onStatusChange={value => updateParam('status', value)}
       onPriorityChange={value => updateParam('priority', value)}
       onCategoryChange={value => updateParam('category', value)}
+      onPageChange={(nextPage, nextPageSize) => {
+        setPage(nextPage);
+        setPageSize(nextPageSize);
+      }}
       onView={ticketId => navigate(`/agent/tickets/${ticketId}`)}
     />
   );
