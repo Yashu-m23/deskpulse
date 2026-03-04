@@ -208,11 +208,8 @@ def _activity_auto_assign_p1_sync(ticket_id: int) -> None:
         shift = get_active_shift(db, now)
         assigned_agent_id: int | None = shift.agent_id if shift else None
         if assigned_agent_id is None:
-            fallback = _select_fallback_agent(db)
-            if fallback is None:
-                logger.warning("No active support agents available for auto-assign")
-                return
-            assigned_agent_id = fallback.id
+            logger.warning("No active on-call agent available for P1 auto-assign")
+            return
 
         assigned_by = assigned_agent_id
         if shift and shift.team_lead_id is not None:
