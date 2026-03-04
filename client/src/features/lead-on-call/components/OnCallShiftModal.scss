@@ -1,0 +1,17 @@
+.on-call-shift-modal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-05);
+}
+
+.on-call-shift-modal__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--spacing-05);
+}
+
+.on-call-shift-modal__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-03);
+}

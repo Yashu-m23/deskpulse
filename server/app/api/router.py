@@ -9,6 +9,7 @@ from app.api.routes import (
     on_call_shifts_router,
     satisfaction_router,
     sla_policies_router,
+    teams_router,
     tickets_router,
 )
 
@@ -21,4 +22,5 @@ api_router.include_router(kb_articles_router)
 api_router.include_router(on_call_shifts_router)
 api_router.include_router(satisfaction_router)
 api_router.include_router(sla_policies_router)
+api_router.include_router(teams_router)
 api_router.include_router(tickets_router)

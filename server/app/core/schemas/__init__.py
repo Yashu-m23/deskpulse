@@ -149,7 +149,6 @@ class TicketRead(BaseModel):
 
 class TicketAssign(BaseModel):
     assigned_agent_id: int
-    assigned_by: int
 
 
 class TicketUpdateStatus(BaseModel):

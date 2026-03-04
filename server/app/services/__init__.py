@@ -11,6 +11,7 @@ from app.services import (
     satisfaction,
     sla,
     sla_policies,
+    teams,
     tickets,
     users,
 )
@@ -28,6 +29,7 @@ __all__ = [
     "satisfaction",
     "sla",
     "sla_policies",
+    "teams",
     "tickets",
     "users",
 ]
