@@ -27,6 +27,13 @@ def _normalize_category(category: Category) -> str:
 
 def _range_for_window(time_window: str, tz: ZoneInfo) -> tuple[datetime, datetime]:
     now = datetime.now(tz)
+
+    def normalize_dt(value: datetime | None) -> datetime | None:
+        if value is None:
+            return None
+        if value.tzinfo is None:
+            return value.replace(tzinfo=tz)
+        return value.astimezone(tz)
     end = datetime.combine(now.date() + timedelta(days=1), time.min, tzinfo=tz)
     days = 7 if time_window == "7d" else 30
     start = end - timedelta(days=days)
@@ -110,17 +117,24 @@ def get_summary(
     ).all()
 
     for due_response_at, due_resolution_at, first_response_at, resolved_at in open_tickets:
+        due_response_at = normalize_dt(due_response_at)
+        due_resolution_at = normalize_dt(due_resolution_at)
+        first_response_at = normalize_dt(first_response_at)
+        resolved_at = normalize_dt(resolved_at)
+
         response_breached = False
-        if first_response_at:
-            response_breached = first_response_at > due_response_at
-        else:
-            response_breached = now > due_response_at
+        if due_response_at:
+            if first_response_at:
+                response_breached = first_response_at > due_response_at
+            else:
+                response_breached = now > due_response_at
 
         resolution_breached = False
-        if resolved_at:
-            resolution_breached = resolved_at > due_resolution_at
-        else:
-            resolution_breached = now > due_resolution_at
+        if due_resolution_at:
+            if resolved_at:
+                resolution_breached = resolved_at > due_resolution_at
+            else:
+                resolution_breached = now > due_resolution_at
 
         if response_breached:
             breach_response += 1

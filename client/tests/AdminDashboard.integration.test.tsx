@@ -85,7 +85,7 @@ describe('AdminDashboard integration', () => {
 
     expect(await screen.findByText('Last 7 days')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('combobox', { name: 'Last 7 days' }));
+    fireEvent.click(screen.getByRole('combobox', { name: 'Time range' }));
     fireEvent.click(await screen.findByText('Last 30 days'));
 
     expect(getSummaryMock).toHaveBeenCalledWith({ timeWindow: '30d' }, 'token');
