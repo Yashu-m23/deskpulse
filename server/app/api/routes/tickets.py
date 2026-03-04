@@ -133,7 +133,7 @@ def assign_ticket(
     ticket_id: int,
     payload: TicketAssign,
     db: Session = Depends(get_db),
-    auth_context: AuthContext = Depends(require_roles(Role.TEAM_LEAD, Role.IT_ADMIN)),
+    auth_context: AuthContext = Depends(require_roles(Role.TEAM_LEAD)),
 ) -> TicketRead:
     try:
         ticket = ticket_service.assign_ticket(
