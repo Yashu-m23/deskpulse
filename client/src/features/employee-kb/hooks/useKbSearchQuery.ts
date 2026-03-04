@@ -15,7 +15,9 @@ export const useKbSearchQuery = (query: string, category?: Category) => {
       if (!token) {
         throw new Error('Missing token');
       }
-      return suggestKbArticles({ query: normalized, category }, token);
+      const response = await suggestKbArticles({ query: normalized, category }, token);
+      const items = response.items.filter(article => article.is_published);
+      return { ...response, items, total: items.length };
     },
     enabled: Boolean(token) && normalized.length >= 3,
   });
