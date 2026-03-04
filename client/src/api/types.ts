@@ -10,3 +10,15 @@ export type TicketStatus =
 
 export type AssetType = 'LAPTOP' | 'MONITOR' | 'PERIPHERAL';
 export type AssetStatus = 'AVAILABLE' | 'ASSIGNED' | 'RETIRED';
+
+export interface SlaPolicyRead {
+  priority: Priority;
+  response_hours: number;
+  resolution_hours: number;
+  updated_at: string;
+}
+
+export interface SlaPolicyUpdate {
+  response_hours: number;
+  resolution_hours: number;
+}

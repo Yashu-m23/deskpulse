@@ -42,6 +42,14 @@ def update_sla_policy(
     db: Session = Depends(get_db),
     auth_context: AuthContext = Depends(require_roles(Role.IT_ADMIN)),
 ) -> SlaPolicyRead:
+    errors = sla_policy_service.validate_policy_hours(
+        payload.response_hours, payload.resolution_hours
+    )
+    if errors:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail={"message": "Validation failed", "fields": errors},
+        )
     try:
         policy = sla_policy_service.update_policy(
             db,

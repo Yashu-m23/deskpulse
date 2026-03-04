@@ -24,6 +24,7 @@ import {
   AdminAssetDetail,
   AdminKb,
   AdminKbEditor,
+  AdminSlaPolicies,
 } from '@/pages';
 
 export const AppRoutes = () => (
@@ -59,6 +60,7 @@ export const AppRoutes = () => (
       <Route path="kb" element={<AdminKb />} />
       <Route path="kb/new" element={<AdminKbEditor />} />
       <Route path="kb/:articleId" element={<AdminKbEditor />} />
+      <Route path="sla-policies" element={<AdminSlaPolicies />} />
     </Route>
     <Route path="/agents" element={<Navigate to="/agent/tickets" replace />} />
     <Route path="*" element={<Navigate to="/" replace />} />
