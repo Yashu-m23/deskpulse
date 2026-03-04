@@ -1,0 +1,13 @@
+services:
+  deskpulse-ad-sync:
+    image: alpine:3.19
+    container_name: deskpulse-ad-sync
+    environment:
+      AD_SYNC_API_URL: ${AD_SYNC_API_URL:-http://host.docker.internal:8000/ad/sync}
+      AD_SYNC_TOKEN: ${AD_SYNC_TOKEN:-}
+      AD_SYNC_SECRET: ${AD_SYNC_SECRET:-}
+      AD_SYNC_INTERVAL_MINUTES: ${AD_SYNC_INTERVAL_MINUTES:-10}
+    command: >
+      /bin/sh -c "apk add --no-cache curl
+      && echo \"*/${AD_SYNC_INTERVAL_MINUTES:-10} * * * * curl -sS -X POST \\\"$AD_SYNC_API_URL\\\" -H \\\"Authorization: Bearer $AD_SYNC_TOKEN\\\" -H \\\"X-AD-SYNC-SECRET: $AD_SYNC_SECRET\\\"\" > /etc/crontabs/root
+      && crond -f -l 2"

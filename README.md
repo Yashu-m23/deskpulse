@@ -112,3 +112,16 @@ cd server && pytest -q
 - Read `AGENTS.md` before making architecture changes.
 - For frontend workflow rules, read `client/AGENTS.md`.
 - One-time SQLite → Postgres migration script: `server/scripts/migrate_sqlite_to_postgres.py`.
+
+## AD Auto-Sync (Optional)
+
+To run AD auto-sync every 10 minutes without Temporal, use the optional scheduler container:
+
+```bash
+AD_SYNC_API_URL=http://host.docker.internal:8000/ad/sync \
+AD_SYNC_SECRET=<shared_secret> \
+docker compose -f docker-compose.yml -f docker-compose.autosync.yml up -d
+```
+
+Set `AD_SYNC_INTERVAL_MINUTES` to override the default 10-minute schedule.
+If `AD_SYNC_SECRET` is set, `/ad/sync` will require the `X-AD-SYNC-SECRET` header.
