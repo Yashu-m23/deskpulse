@@ -42,7 +42,7 @@ export const AdminSlaPoliciesContainer = () => {
   const policies = useMemo(() => policiesQuery.data ?? [], [policiesQuery.data]);
 
   const policyByPriority = useMemo(() => {
-    const map = new Map<Priority, typeof policies[number]>();
+    const map = new Map<Priority, (typeof policies)[number]>();
     policies.forEach(policy => {
       map.set(policy.priority, policy);
     });
@@ -111,11 +111,7 @@ export const AdminSlaPoliciesContainer = () => {
     setErrors(prev => ({ ...prev, [editingPriority]: null }));
   };
 
-  const handleDraftChange = (
-    priority: Priority,
-    field: keyof SlaPolicyDraft,
-    value: string
-  ) => {
+  const handleDraftChange = (priority: Priority, field: keyof SlaPolicyDraft, value: string) => {
     setDrafts(prev => ({
       ...prev,
       [priority]: {
@@ -142,11 +138,7 @@ export const AdminSlaPoliciesContainer = () => {
     if (resolutionHours === null || resolutionHours < 1) {
       nextErrors.resolution = 'Enter a whole number of at least 1.';
     }
-    if (
-      responseHours !== null &&
-      resolutionHours !== null &&
-      responseHours > resolutionHours
-    ) {
+    if (responseHours !== null && resolutionHours !== null && responseHours > resolutionHours) {
       nextErrors.response = 'Response hours must be less than or equal to resolution hours.';
     }
 

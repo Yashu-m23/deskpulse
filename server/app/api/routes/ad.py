@@ -56,7 +56,9 @@ def sync_ad_users(
         except AuthError as exc:
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=str(exc)) from exc
         if auth_context.active_role is not Role.IT_ADMIN:
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Insufficient permissions")
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN, detail="Insufficient permissions"
+            )
     employee_ids = payload.employee_ids if payload is not None else None
     result = ad_sync.sync_users(db, employee_ids)
     return AdSyncResponse(

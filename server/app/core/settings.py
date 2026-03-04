@@ -18,6 +18,11 @@ class Settings(BaseSettings):
     temporal_address: str = "localhost:7233"
     temporal_namespace: str = "default"
     temporal_task_queue: str = "deskpulse"
+    email_enabled: bool = False
+    smtp_host: str = "localhost"
+    smtp_port: int = 1025
+    smtp_from: str = "no-reply@deskpulse.local"
+    smtp_timeout_seconds: int = 10
     department_routing_map: str = ""
     ad_sync_shared_secret: str = ""
 

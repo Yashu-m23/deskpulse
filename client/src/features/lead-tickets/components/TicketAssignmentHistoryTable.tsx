@@ -15,13 +15,13 @@ const columns = [
   { key: 'unassigned_at', header: 'Unassigned at' },
 ];
 
-export const TicketAssignmentHistoryTable = ({ assignments }: TicketAssignmentHistoryTableProps) => {
+export const TicketAssignmentHistoryTable = ({
+  assignments,
+}: TicketAssignmentHistoryTableProps) => {
   const rows = assignments.map(assignment => ({
     id: String(assignment.id),
     assigned_to: `${assignment.assigned_to_user.first_name} ${assignment.assigned_to_user.last_name}${
-      assignment.assigned_to_user.employee_id
-        ? ` (${assignment.assigned_to_user.employee_id})`
-        : ''
+      assignment.assigned_to_user.employee_id ? ` (${assignment.assigned_to_user.employee_id})` : ''
     }`,
     assigned_at: assignment.assigned_at,
     unassigned_at: assignment.unassigned_at,

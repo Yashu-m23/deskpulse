@@ -49,9 +49,7 @@ export const TicketMessageComposer = ({
           checked={internalNoteChecked}
           onChange={(_, { checked }) => onInternalNoteChange?.(Boolean(checked))}
         />
-        <p className="ticket-composer__helper">
-          Internal notes don't count as a requester reply.
-        </p>
+        <p className="ticket-composer__helper">Internal notes don't count as a requester reply.</p>
       </div>
     ) : null}
     <div className="ticket-composer__actions">

@@ -137,7 +137,9 @@ export const LeadTicketListView = ({
         label="Choose priority"
         items={priorityOptions}
         itemToString={item => (item ? item.label : '')}
-        selectedItem={priorityOptions.find(option => option.value === priority) ?? priorityOptions[0]}
+        selectedItem={
+          priorityOptions.find(option => option.value === priority) ?? priorityOptions[0]
+        }
         onChange={({ selectedItem }) =>
           onPriorityChange((selectedItem as FilterOption<Priority>)?.value ?? null)
         }
@@ -148,7 +150,9 @@ export const LeadTicketListView = ({
         label="Choose category"
         items={categoryOptions}
         itemToString={item => (item ? item.label : '')}
-        selectedItem={categoryOptions.find(option => option.value === category) ?? categoryOptions[0]}
+        selectedItem={
+          categoryOptions.find(option => option.value === category) ?? categoryOptions[0]
+        }
         onChange={({ selectedItem }) =>
           onCategoryChange((selectedItem as FilterOption<Category>)?.value ?? null)
         }
@@ -170,7 +174,9 @@ export const LeadTicketListView = ({
         label="Choose assignee"
         items={assigneeOptions}
         itemToString={item => (item ? item.label : '')}
-        selectedItem={assigneeOptions.find(option => option.value === assigneeFilter) ?? assigneeOptions[0]}
+        selectedItem={
+          assigneeOptions.find(option => option.value === assigneeFilter) ?? assigneeOptions[0]
+        }
         onChange={({ selectedItem }) =>
           onAssigneeFilterChange((selectedItem as FilterOption<AssigneeFilter>)?.value ?? 'ALL')
         }
@@ -187,10 +193,7 @@ export const LeadTicketListView = ({
     ) : null}
 
     {tickets.length === 0 && !error ? (
-      <EmptyState
-        title="No team tickets"
-        description="No tickets match the current filters."
-      />
+      <EmptyState title="No team tickets" description="No tickets match the current filters." />
     ) : null}
 
     {tickets.length > 0 ? <LeadTicketListTable tickets={tickets} onView={onView} /> : null}

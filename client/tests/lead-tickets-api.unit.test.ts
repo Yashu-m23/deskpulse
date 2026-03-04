@@ -19,6 +19,10 @@ describe('lead-tickets api', () => {
 
     await assignTicket(12, { assigned_agent_id: 42 }, 'token');
 
-    expect(postJsonMock).toHaveBeenCalledWith('/tickets/12/assign', { assigned_agent_id: 42 }, 'token');
+    expect(postJsonMock).toHaveBeenCalledWith(
+      '/tickets/12/assign',
+      { assigned_agent_id: 42 },
+      'token'
+    );
   });
 });

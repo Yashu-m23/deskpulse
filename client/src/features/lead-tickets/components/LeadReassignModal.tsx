@@ -55,10 +55,7 @@ export const LeadReassignModal = ({
       onRequestClose={onClose}
       onRequestSubmit={onSubmit}
       primaryButtonDisabled={
-        isSubmitting ||
-        isLoadingAgents ||
-        !selectedAgentId ||
-        selectedAgentId === currentAgentId
+        isSubmitting || isLoadingAgents || !selectedAgentId || selectedAgentId === currentAgentId
       }
     >
       <div className="lead-reassign-modal">
@@ -66,8 +63,8 @@ export const LeadReassignModal = ({
           Current assignee:{' '}
           <span>
             {currentAgentId
-              ? agentOptions.find(option => option.value === currentAgentId)?.label ??
-                `Agent #${currentAgentId}`
+              ? (agentOptions.find(option => option.value === currentAgentId)?.label ??
+                `Agent #${currentAgentId}`)
               : 'Unassigned'}
           </span>
         </p>

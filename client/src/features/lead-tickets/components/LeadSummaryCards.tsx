@@ -35,16 +35,21 @@ const cards = [
   },
 ] as const;
 
-export const LeadSummaryCards = ({ counts, activeFilter, onFilterChange }: LeadSummaryCardsProps) => (
+export const LeadSummaryCards = ({
+  counts,
+  activeFilter,
+  onFilterChange,
+}: LeadSummaryCardsProps) => (
   <div className="lead-summary-cards">
     {cards.map(card => {
       const Icon = card.icon;
       const isActive = activeFilter === card.key;
-      const count = card.key === 'BREACHED'
-        ? counts.breached
-        : card.key === 'DUE_SOON'
-          ? counts.dueSoon
-          : counts.unassigned;
+      const count =
+        card.key === 'BREACHED'
+          ? counts.breached
+          : card.key === 'DUE_SOON'
+            ? counts.dueSoon
+            : counts.unassigned;
       return (
         <button
           key={card.key}

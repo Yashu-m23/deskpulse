@@ -30,12 +30,7 @@ export const AssetRetireConfirmModal = ({
     <ModalBody>
       <div className="asset-retire-modal__body">
         {error ? (
-          <InlineNotification
-            kind="error"
-            title="Unable to retire"
-            subtitle={error}
-            lowContrast
-          />
+          <InlineNotification kind="error" title="Unable to retire" subtitle={error} lowContrast />
         ) : null}
         <p>This action cannot be undone. Retire this asset?</p>
       </div>

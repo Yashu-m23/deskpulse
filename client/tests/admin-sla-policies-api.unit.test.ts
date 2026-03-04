@@ -22,11 +22,7 @@ describe('sla policies api', () => {
   it('updates policy', async () => {
     putJsonMock.mockResolvedValue({ priority: 'P1' });
 
-    await updateSlaPolicy(
-      'P1',
-      { response_hours: 2, resolution_hours: 4 },
-      'token'
-    );
+    await updateSlaPolicy('P1', { response_hours: 2, resolution_hours: 4 }, 'token');
 
     expect(putJsonMock).toHaveBeenCalledWith(
       '/sla-policies/P1',

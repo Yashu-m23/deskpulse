@@ -93,9 +93,7 @@ export const ProfileView = ({
           }}
           disabled={isSwitching}
         />
-        {isSwitching ? (
-          <InlineLoading status="active" description="Switching role" />
-        ) : null}
+        {isSwitching ? <InlineLoading status="active" description="Switching role" /> : null}
       </div>
     ) : null}
 

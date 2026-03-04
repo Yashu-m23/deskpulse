@@ -31,16 +31,16 @@ test.describe('Sign in', () => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
-      body: JSON.stringify({
-        user_id: 42,
-        employee_id: 'EMP-0042',
-        email: 'jane@company.com',
-        stored_role: 'EMPLOYEE',
-        active_role: 'EMPLOYEE',
-        allowed_roles: ['EMPLOYEE'],
-        first_name: 'Jane',
-        last_name: 'Employee',
-      }),
+        body: JSON.stringify({
+          user_id: 42,
+          employee_id: 'EMP-0042',
+          email: 'jane@company.com',
+          stored_role: 'EMPLOYEE',
+          active_role: 'EMPLOYEE',
+          allowed_roles: ['EMPLOYEE'],
+          first_name: 'Jane',
+          last_name: 'Employee',
+        }),
       });
     });
 

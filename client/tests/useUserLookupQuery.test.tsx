@@ -27,10 +27,10 @@ describe('useUserLookupQuery', () => {
   });
 
   it('fetches only when query length is at least 2', async () => {
-    const { result, rerender } = renderHook(
-      ({ query }) => useUserLookupQuery(query),
-      { wrapper, initialProps: { query: 'a' } }
-    );
+    const { result, rerender } = renderHook(({ query }) => useUserLookupQuery(query), {
+      wrapper,
+      initialProps: { query: 'a' },
+    });
 
     expect(result.current.isFetching).toBe(false);
     rerender({ query: 'ab' });

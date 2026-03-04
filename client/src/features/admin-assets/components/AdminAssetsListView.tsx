@@ -78,12 +78,7 @@ export const AdminAssetsListView = ({
     />
 
     {error ? (
-      <InlineNotification
-        kind="error"
-        title="Unable to load assets"
-        subtitle={error}
-        lowContrast
-      />
+      <InlineNotification kind="error" title="Unable to load assets" subtitle={error} lowContrast />
     ) : null}
 
     {!error && !isLoading && assets.length === 0 ? (

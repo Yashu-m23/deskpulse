@@ -36,18 +36,12 @@ def seed_users_from_ad(db: Session, count: int = 50) -> None:
 
 def seed_support_org_roles(db: Session) -> None:
     # Promote a stable Support org for team lead assignment tests.
-    lead = (
-        db.query(User)
-        .filter(User.employee_id == "EMP-0001", User.is_active.is_(True))
-        .first()
-    )
+    lead = db.query(User).filter(User.employee_id == "EMP-0001", User.is_active.is_(True)).first()
     if lead is not None:
         lead.role = Role.TEAM_LEAD
 
     agents = (
-        db.query(User)
-        .filter(User.employee_id.in_([f"EMP-{i:04d}" for i in range(6, 11)]))
-        .all()
+        db.query(User).filter(User.employee_id.in_([f"EMP-{i:04d}" for i in range(6, 11)])).all()
     )
     for agent in agents:
         if agent.is_active:

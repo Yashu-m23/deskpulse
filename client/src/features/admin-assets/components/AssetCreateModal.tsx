@@ -62,11 +62,7 @@ export const AssetCreateModal = ({
 
   const isDisabled = useMemo(
     () =>
-      !assetTag.trim() ||
-      !brand.trim() ||
-      !model.trim() ||
-      !serialNumber.trim() ||
-      isSubmitting,
+      !assetTag.trim() || !brand.trim() || !model.trim() || !serialNumber.trim() || isSubmitting,
     [assetTag, brand, model, serialNumber, isSubmitting]
   );
 

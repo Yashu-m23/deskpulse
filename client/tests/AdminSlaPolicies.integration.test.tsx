@@ -98,9 +98,7 @@ describe('Admin SLA policies integration', () => {
     fireEvent.click(editButtons[0]);
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
-    expect(
-      await screen.findByText('Policy not found. Refresh and try again.')
-    ).toBeInTheDocument();
+    expect(await screen.findByText('Policy not found. Refresh and try again.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
   });
 

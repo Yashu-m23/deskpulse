@@ -30,12 +30,7 @@ export const AssetReturnModal = ({
     <ModalBody>
       <div className="asset-return-modal__body">
         {error ? (
-          <InlineNotification
-            kind="error"
-            title="Unable to return"
-            subtitle={error}
-            lowContrast
-          />
+          <InlineNotification kind="error" title="Unable to return" subtitle={error} lowContrast />
         ) : null}
         <p>Mark this asset as returned and available for reassignment.</p>
       </div>

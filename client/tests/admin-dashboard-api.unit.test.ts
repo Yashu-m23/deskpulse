@@ -14,9 +14,6 @@ describe('admin dashboard api', () => {
 
     await getAdminDashboardSummary({ timeWindow: '7d' }, 'token');
 
-    expect(getJsonMock).toHaveBeenCalledWith(
-      '/admin/dashboard/summary?time_window=7d',
-      'token'
-    );
+    expect(getJsonMock).toHaveBeenCalledWith('/admin/dashboard/summary?time_window=7d', 'token');
   });
 });

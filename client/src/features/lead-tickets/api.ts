@@ -56,6 +56,11 @@ export const assignTicket = (
   ticketId: number,
   payload: { assigned_agent_id: number },
   token: string
-) => postJson<TicketRead, { assigned_agent_id: number }>(`/tickets/${ticketId}/assign`, payload, token);
+) =>
+  postJson<TicketRead, { assigned_agent_id: number }>(
+    `/tickets/${ticketId}/assign`,
+    payload,
+    token
+  );
 
 export const listTeamAgents = (token: string) => getJson<TeamAgent[]>(`/teams/me/agents`, token);

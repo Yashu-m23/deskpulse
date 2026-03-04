@@ -48,16 +48,15 @@ export const SlaPoliciesTable = ({
     actions: policy.priority,
   }));
 
-  const handleNumberChange = (
-    priority: Priority,
-    field: keyof SlaPolicyDraft
-  ) => (event: SyntheticEvent<HTMLElement>, data?: { value?: string | number }) => {
-    const nextValue =
-      data?.value !== undefined
-        ? String(data.value)
-        : (event?.target as HTMLInputElement | null)?.value ?? '';
-    onDraftChange(priority, field, nextValue);
-  };
+  const handleNumberChange =
+    (priority: Priority, field: keyof SlaPolicyDraft) =>
+    (event: SyntheticEvent<HTMLElement>, data?: { value?: string | number }) => {
+      const nextValue =
+        data?.value !== undefined
+          ? String(data.value)
+          : ((event?.target as HTMLInputElement | null)?.value ?? '');
+      onDraftChange(priority, field, nextValue);
+    };
 
   return (
     <DataTable
@@ -89,7 +88,7 @@ export const SlaPoliciesTable = ({
               />
             </div>
           ) : (
-            row.response ?? '-'
+            (row.response ?? '-')
           );
         }
 
@@ -107,12 +106,10 @@ export const SlaPoliciesTable = ({
                 invalid={Boolean(rowErrors?.resolution)}
                 invalidText={rowErrors?.resolution}
               />
-              {rowErrors?.row ? (
-                <div className="sla-table__row-error">{rowErrors.row}</div>
-              ) : null}
+              {rowErrors?.row ? <div className="sla-table__row-error">{rowErrors.row}</div> : null}
             </div>
           ) : (
-            row.resolution ?? '-'
+            (row.resolution ?? '-')
           );
         }
 

@@ -72,12 +72,7 @@ export const AdminKbEditorView = ({
       </div>
 
       {successMessage ? (
-        <InlineNotification
-          kind="success"
-          title="Saved"
-          subtitle={successMessage}
-          lowContrast
-        />
+        <InlineNotification kind="success" title="Saved" subtitle={successMessage} lowContrast />
       ) : null}
 
       {error ? (
@@ -136,12 +131,14 @@ export const AdminKbEditorView = ({
         <Button kind="secondary" onClick={onCancel} disabled={isSubmitting}>
           Cancel
         </Button>
-        <Button
-          kind="primary"
-          onClick={onSubmit}
-          disabled={isSubmitting || isPublishDisabled}
-        >
-          {isSubmitting ? <InlineLoading description="Saving" /> : mode === 'create' ? 'Create' : 'Save'}
+        <Button kind="primary" onClick={onSubmit} disabled={isSubmitting || isPublishDisabled}>
+          {isSubmitting ? (
+            <InlineLoading description="Saving" />
+          ) : mode === 'create' ? (
+            'Create'
+          ) : (
+            'Save'
+          )}
         </Button>
       </div>
     </div>

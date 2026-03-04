@@ -55,26 +55,28 @@ export const AdminDashboardView = ({
 }: AdminDashboardViewProps) => {
   const statusRows = useMemo(
     () =>
-      createRowsFromOrder(
-        summary?.tickets.open_now.by_status ?? {},
-        ['OPEN', 'ASSIGNED', 'IN_PROGRESS', 'AWAITING_USER', 'RESOLVED']
-      ),
+      createRowsFromOrder(summary?.tickets.open_now.by_status ?? {}, [
+        'OPEN',
+        'ASSIGNED',
+        'IN_PROGRESS',
+        'AWAITING_USER',
+        'RESOLVED',
+      ]),
     [summary?.tickets.open_now.by_status]
   );
   const openPriorityRows = useMemo(
     () =>
-      createRowsFromOrder(
-        summary?.tickets.open_now.by_priority ?? {},
-        ['P1', 'P2', 'P3', 'P4']
-      ),
+      createRowsFromOrder(summary?.tickets.open_now.by_priority ?? {}, ['P1', 'P2', 'P3', 'P4']),
     [summary?.tickets.open_now.by_priority]
   );
   const createdPriorityRows = useMemo(
     () =>
-      createRowsFromOrder(
-        summary?.tickets.created_in_window.by_priority ?? {},
-        ['P1', 'P2', 'P3', 'P4']
-      ),
+      createRowsFromOrder(summary?.tickets.created_in_window.by_priority ?? {}, [
+        'P1',
+        'P2',
+        'P3',
+        'P4',
+      ]),
     [summary?.tickets.created_in_window.by_priority]
   );
 

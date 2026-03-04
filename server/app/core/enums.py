@@ -41,3 +41,13 @@ class AssetStatus(str, Enum):
     AVAILABLE = "AVAILABLE"
     ASSIGNED = "ASSIGNED"
     RETIRED = "RETIRED"
+
+
+class SlaBreachType(str, Enum):
+    RESPONSE = "response"
+    RESOLUTION = "resolution"
+
+
+class SlaBreachNotificationStatus(str, Enum):
+    PENDING = "PENDING"
+    SENT = "SENT"

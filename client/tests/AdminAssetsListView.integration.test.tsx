@@ -33,9 +33,7 @@ describe('AdminAssetsListView', () => {
     );
 
     expect(screen.getByText('No assets found')).toBeInTheDocument();
-    expect(
-      screen.getByText('Try adjusting filters or create a new asset.')
-    ).toBeInTheDocument();
+    expect(screen.getByText('Try adjusting filters or create a new asset.')).toBeInTheDocument();
   });
 
   it('renders Updated At column', () => {

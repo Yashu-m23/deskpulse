@@ -36,7 +36,10 @@ const buildSnapshot = (form: KbEditorForm) => ({
   is_published: form.is_published,
 });
 
-const isEqualSnapshot = (a: ReturnType<typeof buildSnapshot>, b: ReturnType<typeof buildSnapshot>) =>
+const isEqualSnapshot = (
+  a: ReturnType<typeof buildSnapshot>,
+  b: ReturnType<typeof buildSnapshot>
+) =>
   a.title === b.title &&
   a.content === b.content &&
   a.category === b.category &&
@@ -49,8 +52,7 @@ export const AdminKbEditorContainer = () => {
   const { articleId } = useParams();
   const token = useAuthStore(state => state.token);
 
-  const parsedId =
-    articleId && !Number.isNaN(Number(articleId)) ? Number(articleId) : null;
+  const parsedId = articleId && !Number.isNaN(Number(articleId)) ? Number(articleId) : null;
   const isCreate = !parsedId;
 
   const [draft, setDraft] = useState<Partial<KbEditorForm>>({});
@@ -172,7 +174,6 @@ export const AdminKbEditorContainer = () => {
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, [allowNavigation, isDirty, navigate]);
-
 
   if (!token) {
     return (

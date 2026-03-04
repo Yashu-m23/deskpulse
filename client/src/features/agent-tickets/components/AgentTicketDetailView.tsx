@@ -1,12 +1,11 @@
-import {
-  Button,
-  Dropdown,
-  InlineLoading,
-  InlineNotification,
-} from '@/design-system';
+import { Button, Dropdown, InlineLoading, InlineNotification } from '@/design-system';
 
 import type { TicketMessageRead, TicketRead, TicketStatus, TicketStatusOption } from '../types';
-import { TicketHeader, TicketMessageComposer, TicketMessageThread } from '@/features/employee-tickets/components';
+import {
+  TicketHeader,
+  TicketMessageComposer,
+  TicketMessageThread,
+} from '@/features/employee-tickets/components';
 
 import './AgentTicketDetailView.scss';
 

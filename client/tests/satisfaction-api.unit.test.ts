@@ -19,11 +19,7 @@ describe('satisfaction api', () => {
   it('submits satisfaction without submitted_by', async () => {
     postJsonMock.mockResolvedValue({ ticket_id: 1 });
 
-    await submitSatisfaction(
-      1,
-      { rating: 5, comment: 'Great' },
-      'token'
-    );
+    await submitSatisfaction(1, { rating: 5, comment: 'Great' }, 'token');
 
     expect(postJsonMock).toHaveBeenCalledWith(
       '/tickets/1/satisfaction',

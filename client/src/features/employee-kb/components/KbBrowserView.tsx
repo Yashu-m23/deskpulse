@@ -1,11 +1,6 @@
 import { Search } from '@carbon/icons-react';
 
-import {
-  Dropdown,
-  InlineLoading,
-  InlineNotification,
-  TextInput,
-} from '@/design-system';
+import { Dropdown, InlineLoading, InlineNotification, TextInput } from '@/design-system';
 
 import type { Category, KbArticleRead } from '../types';
 import { KbArticleCard } from './KbArticleCard';
