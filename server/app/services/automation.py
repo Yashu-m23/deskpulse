@@ -7,15 +7,17 @@ from collections.abc import Coroutine
 from datetime import datetime, timezone
 
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from temporalio import activity
 from temporalio.common import WorkflowIDReusePolicy
 from temporalio.client import Client
 
-from app.core.enums import Priority, Role, TicketStatus
+from app.core.enums import Priority, Role, SlaBreachNotificationStatus, SlaBreachType, TicketStatus
 from app.core.settings import get_settings
-from app.db.models import Ticket, TicketAssignment, User
+from app.db.models import SlaBreachNotification, Ticket, TicketAssignment, User
 from app.db.session import SessionLocal
+from app.services import notifications
 from app.services.on_call import get_active_shift
 
 logger = logging.getLogger(__name__)
@@ -240,21 +242,16 @@ def _activity_check_response_breach_sync(ticket_id: int) -> None:
 
     db = SessionLocal()
     try:
+        settings = get_settings()
+        if not settings.email_enabled:
+            return
         ticket = db.get(Ticket, ticket_id)
         if ticket is None:
             return
         flags = compute_breach_flags(ticket, datetime.now(timezone.utc))
         if not flags["response_breached"]:
             return
-        shift = get_active_shift(db, datetime.now(timezone.utc))
-        if shift and shift.team_lead_id:
-            logger.warning(
-                "Response SLA breached for ticket %s. Notifying team lead %s.",
-                ticket_id,
-                shift.team_lead_id,
-            )
-        else:
-            logger.warning("Response SLA breached for ticket %s.", ticket_id)
+        _notify_breach(db, ticket, SlaBreachType.RESPONSE, ticket.due_response_at)
     finally:
         db.close()
 
@@ -272,23 +269,146 @@ def _activity_check_resolution_breach_sync(ticket_id: int) -> None:
 
     db = SessionLocal()
     try:
+        settings = get_settings()
+        if not settings.email_enabled:
+            return
         ticket = db.get(Ticket, ticket_id)
         if ticket is None:
             return
         flags = compute_breach_flags(ticket, datetime.now(timezone.utc))
         if not flags["resolution_breached"]:
             return
-        shift = get_active_shift(db, datetime.now(timezone.utc))
-        if shift and shift.team_lead_id:
-            logger.warning(
-                "Resolution SLA breached for ticket %s. Notifying team lead %s.",
-                ticket_id,
-                shift.team_lead_id,
-            )
-        else:
-            logger.warning("Resolution SLA breached for ticket %s.", ticket_id)
+        _notify_breach(db, ticket, SlaBreachType.RESOLUTION, ticket.due_resolution_at)
     finally:
         db.close()
+
+
+def _get_user_contact(db: Session, user_id: int | None) -> tuple[str | None, str | None]:
+    if user_id is None:
+        return None, None
+    user = db.get(User, user_id)
+    if user is None:
+        return None, None
+    return f"{user.first_name} {user.last_name}", user.email
+
+
+def _resolve_breach_recipients(
+    db: Session, now: datetime
+) -> tuple[list[str], str | None, int | None]:
+    shift = get_active_shift(db, now)
+    if shift and shift.team_lead_id:
+        name, email = _get_user_contact(db, shift.team_lead_id)
+        if email:
+            return [email], name, shift.team_lead_id
+    admins = (
+        db.execute(select(User).where(User.role == Role.IT_ADMIN, User.is_active.is_(True)))
+        .scalars()
+        .all()
+    )
+    emails = [admin.email for admin in admins if admin.email]
+    return _dedupe_emails(emails), None, None
+
+
+def _dedupe_emails(emails: list[str]) -> list[str]:
+    seen: set[str] = set()
+    unique: list[str] = []
+    for email in emails:
+        if email in seen:
+            continue
+        seen.add(email)
+        unique.append(email)
+    return unique
+
+
+def _create_pending_notification(db: Session, ticket_id: int, breach_type: SlaBreachType) -> bool:
+    notification = SlaBreachNotification(
+        ticket_id=ticket_id,
+        breach_type=breach_type,
+        status=SlaBreachNotificationStatus.PENDING,
+    )
+    db.add(notification)
+    try:
+        db.commit()
+        return True
+    except IntegrityError:
+        db.rollback()
+        return False
+
+
+def _mark_notification_sent(
+    db: Session, ticket_id: int, breach_type: SlaBreachType, sent_at: datetime
+) -> None:
+    notification = (
+        db.execute(
+            select(SlaBreachNotification).where(
+                SlaBreachNotification.ticket_id == ticket_id,
+                SlaBreachNotification.breach_type == breach_type,
+            )
+        )
+        .scalars()
+        .first()
+    )
+    if notification is None:
+        return
+    notification.status = SlaBreachNotificationStatus.SENT
+    notification.sent_at = sent_at
+    db.commit()
+
+
+def _delete_notification(db: Session, ticket_id: int, breach_type: SlaBreachType) -> None:
+    notification = (
+        db.execute(
+            select(SlaBreachNotification).where(
+                SlaBreachNotification.ticket_id == ticket_id,
+                SlaBreachNotification.breach_type == breach_type,
+            )
+        )
+        .scalars()
+        .first()
+    )
+    if notification is None:
+        return
+    db.delete(notification)
+    db.commit()
+
+
+def _notify_breach(
+    db: Session, ticket: Ticket, breach_type: SlaBreachType, due_at: datetime
+) -> None:
+    now = datetime.now(timezone.utc)
+    recipients, team_lead_name, team_lead_id = _resolve_breach_recipients(db, now)
+    if not recipients:
+        logger.warning("SLA breach for ticket %s but no recipients found", ticket.id)
+        return
+
+    if not _create_pending_notification(db, ticket.id, breach_type):
+        return
+
+    assigned_name, _ = _get_user_contact(db, ticket.assigned_agent_id)
+    requester_name, _ = _get_user_contact(db, ticket.requester_id)
+    subject, body = notifications.build_sla_breach_email(
+        ticket=ticket,
+        breach_type=breach_type,
+        due_at=due_at,
+        now=now,
+        team_lead_name=team_lead_name,
+        assigned_agent_name=assigned_name,
+        requester_name=requester_name,
+    )
+    try:
+        notifications.send_email(recipients, subject, body)
+        _mark_notification_sent(db, ticket.id, breach_type, now)
+        if team_lead_id:
+            logger.warning(
+                "SLA breached for ticket %s. Notified team lead %s.",
+                ticket.id,
+                team_lead_id,
+            )
+        else:
+            logger.warning("SLA breached for ticket %s. Notified IT Admins.", ticket.id)
+    except Exception as exc:
+        _delete_notification(db, ticket.id, breach_type)
+        logger.warning("Failed to send SLA breach email for ticket %s: %s", ticket.id, exc)
 
 
 @activity.defn

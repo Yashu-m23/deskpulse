@@ -33,46 +33,43 @@ const mockAuthMe = async (page: Page) => {
 };
 
 const mockSummary = async (page: Page, timeWindow: string) => {
-  await page.route(
-    `${API_BASE}/admin/dashboard/summary?time_window=${timeWindow}`,
-    async route => {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({
-          time_window: timeWindow,
-          timezone: 'Asia/Kolkata',
-          generated_at: '2026-03-04T10:12:00Z',
-          range: {
-            start: '2026-02-26T00:00:00+05:30',
-            end: '2026-03-05T00:00:00+05:30',
+  await page.route(`${API_BASE}/admin/dashboard/summary?time_window=${timeWindow}`, async route => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        time_window: timeWindow,
+        timezone: 'Asia/Kolkata',
+        generated_at: '2026-03-04T10:12:00Z',
+        range: {
+          start: '2026-02-26T00:00:00+05:30',
+          end: '2026-03-05T00:00:00+05:30',
+        },
+        tickets: {
+          created_in_window: {
+            total: 12,
+            by_priority: { P1: 2, P2: 4, P3: 4, P4: 2 },
+            by_category: { HARDWARE: 4, SOFTWARE: 4, NETWORK: 2, ACCESS_REQUEST: 2 },
           },
-          tickets: {
-            created_in_window: {
-              total: 12,
-              by_priority: { P1: 2, P2: 4, P3: 4, P4: 2 },
-              by_category: { HARDWARE: 4, SOFTWARE: 4, NETWORK: 2, ACCESS_REQUEST: 2 },
+          open_now: {
+            total: 5,
+            by_status: {
+              OPEN: 1,
+              ASSIGNED: 1,
+              IN_PROGRESS: 2,
+              AWAITING_USER: 1,
+              RESOLVED: 0,
             },
-            open_now: {
-              total: 5,
-              by_status: {
-                OPEN: 1,
-                ASSIGNED: 1,
-                IN_PROGRESS: 2,
-                AWAITING_USER: 1,
-                RESOLVED: 0,
-              },
-              by_priority: { P1: 1, P2: 1, P3: 2, P4: 1 },
-            },
+            by_priority: { P1: 1, P2: 1, P3: 2, P4: 1 },
           },
-          sla: { breached_open_now: { response: 1, resolution: 2 } },
-          assets: { total: 10, assigned: 6 },
-          kb: { total: 8, published: 5 },
-          satisfaction: { avg_rating: 4.2, responses: 12 },
-        }),
-      });
-    }
-  );
+        },
+        sla: { breached_open_now: { response: 1, resolution: 2 } },
+        assets: { total: 10, assigned: 6 },
+        kb: { total: 8, published: 5 },
+        satisfaction: { avg_rating: 4.2, responses: 12 },
+      }),
+    });
+  });
 };
 
 test.describe('Admin dashboard', () => {

@@ -1,10 +1,7 @@
 import { getJson } from './http';
 import type { UserRead } from './assets';
 
-export const searchUsers = (
-  params: { q: string; active_only?: boolean },
-  token: string
-) => {
+export const searchUsers = (params: { q: string; active_only?: boolean }, token: string) => {
   const search = new URLSearchParams();
   search.set('q', params.q);
   if (params.active_only !== undefined) {

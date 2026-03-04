@@ -35,11 +35,7 @@ export const AdminKbTable = ({ articles, onView }: AdminKbTableProps) => {
 
   return (
     <div className="admin-kb-table">
-      <DataTable
-        columns={columns}
-        rows={rows}
-        onRowClick={row => onView(Number(row.id))}
-      />
+      <DataTable columns={columns} rows={rows} onRowClick={row => onView(Number(row.id))} />
     </div>
   );
 };

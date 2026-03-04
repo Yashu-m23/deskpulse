@@ -72,12 +72,7 @@ export const TicketDetailView = ({
                 </p>
               ) : null}
             </div>
-            <Button
-              kind="primary"
-              size="sm"
-              onClick={onRateSupport}
-              disabled={isRateDisabled}
-            >
+            <Button kind="primary" size="sm" onClick={onRateSupport} disabled={isRateDisabled}>
               {rateLabel}
             </Button>
           </div>

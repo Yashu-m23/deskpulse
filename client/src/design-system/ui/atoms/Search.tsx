@@ -1,7 +1,4 @@
-import {
-  Search as CarbonSearch,
-  type SearchProps as CarbonSearchProps,
-} from '@carbon/react';
+import { Search as CarbonSearch, type SearchProps as CarbonSearchProps } from '@carbon/react';
 
 export type SearchProps = CarbonSearchProps;
 

@@ -12,11 +12,21 @@ from sqlalchemy import (
     Integer,
     String,
     Text,
+    UniqueConstraint,
     func,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.enums import AssetStatus, AssetType, Category, Priority, Role, TicketStatus
+from app.core.enums import (
+    AssetStatus,
+    AssetType,
+    Category,
+    Priority,
+    Role,
+    SlaBreachNotificationStatus,
+    SlaBreachType,
+    TicketStatus,
+)
 from app.db.base import Base
 
 
@@ -26,6 +36,10 @@ CATEGORY_ENUM = SAEnum(Category, name="category_enum")
 TICKET_STATUS_ENUM = SAEnum(TicketStatus, name="ticket_status_enum")
 ASSET_TYPE_ENUM = SAEnum(AssetType, name="asset_type_enum")
 ASSET_STATUS_ENUM = SAEnum(AssetStatus, name="asset_status_enum")
+SLA_BREACH_TYPE_ENUM = SAEnum(SlaBreachType, name="sla_breach_type_enum")
+SLA_BREACH_STATUS_ENUM = SAEnum(
+    SlaBreachNotificationStatus, name="sla_breach_notification_status_enum"
+)
 
 
 class User(Base):
@@ -87,6 +101,22 @@ class Ticket(Base):
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
+    )
+
+
+class SlaBreachNotification(Base):
+    __tablename__ = "sla_breach_notifications"
+    __table_args__ = (UniqueConstraint("ticket_id", "breach_type", name="uq_sla_breach"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    ticket_id: Mapped[int] = mapped_column(ForeignKey("tickets.id"), nullable=False, index=True)
+    breach_type: Mapped[SlaBreachType] = mapped_column(SLA_BREACH_TYPE_ENUM, nullable=False)
+    status: Mapped[SlaBreachNotificationStatus] = mapped_column(
+        SLA_BREACH_STATUS_ENUM, nullable=False
+    )
+    sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
     )
 
 

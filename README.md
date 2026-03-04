@@ -95,6 +95,12 @@ uvicorn app.main:app --reload --port 8000
 pnpm -C client dev
 ```
 
+SLA breach emails use Mailhog in local Docker:
+- Start Mailhog: `docker compose up -d mailhog`
+- SMTP host/port: `mailhog:1025` (when running backend in Docker)
+- UI: `http://localhost:8025`
+- Environment: `EMAIL_ENABLED=true`, `SMTP_HOST=mailhog`, `SMTP_PORT=1025`, `SMTP_FROM=no-reply@deskpulse.local`, `SMTP_TIMEOUT_SECONDS=10`
+
 ## Testing
 
 ```bash

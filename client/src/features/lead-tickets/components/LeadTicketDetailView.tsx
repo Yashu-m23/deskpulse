@@ -1,6 +1,11 @@
 import { Button, DataTableSkeleton, InlineLoading, InlineNotification } from '@/design-system';
 
-import type { TeamAgent, TicketAssignmentWithUserRead, TicketMessageRead, TicketRead } from '../types';
+import type {
+  TeamAgent,
+  TicketAssignmentWithUserRead,
+  TicketMessageRead,
+  TicketRead,
+} from '../types';
 import { TicketHeader, TicketMessageThread } from '@/features/employee-tickets/components';
 
 import { LeadReassignModal } from './LeadReassignModal';
@@ -122,7 +127,11 @@ export const LeadTicketDetailView = ({
 
       <section className="lead-ticket-detail__section lead-ticket-detail__section--stacked">
         <h2>Conversation</h2>
-        <TicketMessageThread messages={messages} showInternalNotes internalNoteLabel="Internal note" />
+        <TicketMessageThread
+          messages={messages}
+          showInternalNotes
+          internalNoteLabel="Internal note"
+        />
       </section>
 
       <LeadReassignModal

@@ -33,9 +33,7 @@ describe('AdminKbListView', () => {
     );
 
     expect(screen.getByText('No articles found')).toBeInTheDocument();
-    expect(
-      screen.getByText('Try adjusting filters or create a new article.')
-    ).toBeInTheDocument();
+    expect(screen.getByText('Try adjusting filters or create a new article.')).toBeInTheDocument();
   });
 
   it('renders status tag in table', () => {

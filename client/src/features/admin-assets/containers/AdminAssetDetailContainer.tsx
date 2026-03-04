@@ -51,7 +51,9 @@ export const AdminAssetDetailContainer = () => {
 
   const ownerOptions = useMemo(() => ownerLookup.data ?? [], [ownerLookup.data]);
   const currentOwner = asset?.current_owner ?? null;
-  const isSameOwner = Boolean(currentOwner && selectedOwner && currentOwner.id === selectedOwner.id);
+  const isSameOwner = Boolean(
+    currentOwner && selectedOwner && currentOwner.id === selectedOwner.id
+  );
 
   if (!token) {
     return (
@@ -267,9 +269,7 @@ const AdminAssetDetailContent = ({
       editError={editError}
       isSaving={isSaving}
       canRetire={canRetire}
-      onEditChange={(field, value) =>
-        setEditValues(prev => ({ ...prev, [field]: value }))
-      }
+      onEditChange={(field, value) => setEditValues(prev => ({ ...prev, [field]: value }))}
       onSave={() => onSave(editValues)}
       onRetire={onRetire}
     />

@@ -10,14 +10,7 @@ type CapturedProps = {
   summaryCounts: { breached: number; dueSoon: number; unassigned: number };
   tickets: Array<{ id: number }>;
   onStatusChange: (
-    value:
-      | 'OPEN'
-      | 'ASSIGNED'
-      | 'IN_PROGRESS'
-      | 'AWAITING_USER'
-      | 'RESOLVED'
-      | 'CLOSED'
-      | null
+    value: 'OPEN' | 'ASSIGNED' | 'IN_PROGRESS' | 'AWAITING_USER' | 'RESOLVED' | 'CLOSED' | null
   ) => void;
   onSlaFilterChange: (value: 'ALL' | 'BREACHED' | 'DUE_SOON') => void;
 };

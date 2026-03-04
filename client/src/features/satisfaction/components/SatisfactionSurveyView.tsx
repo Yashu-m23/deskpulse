@@ -114,10 +114,7 @@ export const SatisfactionSurveyView = ({
         </div>
 
         <div className="satisfaction-survey__actions">
-          <Button
-            onClick={onSubmit}
-            disabled={isFormDisabled || rating < 1 || isSubmitting}
-          >
+          <Button onClick={onSubmit} disabled={isFormDisabled || rating < 1 || isSubmitting}>
             Submit feedback
           </Button>
         </div>

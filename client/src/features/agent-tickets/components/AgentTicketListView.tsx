@@ -92,7 +92,9 @@ export const AgentTicketListView = ({
         label="Choose priority"
         items={priorityOptions}
         itemToString={item => (item ? item.label : '')}
-        selectedItem={priorityOptions.find(option => option.value === priority) ?? priorityOptions[0]}
+        selectedItem={
+          priorityOptions.find(option => option.value === priority) ?? priorityOptions[0]
+        }
         onChange={({ selectedItem }) =>
           onPriorityChange((selectedItem as FilterOption<Priority>)?.value ?? null)
         }
@@ -103,7 +105,9 @@ export const AgentTicketListView = ({
         label="Choose category"
         items={categoryOptions}
         itemToString={item => (item ? item.label : '')}
-        selectedItem={categoryOptions.find(option => option.value === category) ?? categoryOptions[0]}
+        selectedItem={
+          categoryOptions.find(option => option.value === category) ?? categoryOptions[0]
+        }
         onChange={({ selectedItem }) =>
           onCategoryChange((selectedItem as FilterOption<Category>)?.value ?? null)
         }

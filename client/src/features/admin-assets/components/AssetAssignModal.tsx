@@ -68,15 +68,15 @@ export const AssetAssignModal = ({
             titleText="Assign to"
             placeholder="Search users"
             items={ownerOptions}
-          itemToString={item =>
-            item ? `${item.first_name} ${item.last_name} (${item.employee_id})` : ''
-          }
-          shouldFilterItem={() => true}
-          onInputChange={value => onOwnerQueryChange(value ?? '')}
-          onChange={({ selectedItem }) => onOwnerSelect(selectedItem as UserRead | null)}
-          selectedItem={selectedOwner}
-        />
-        {isOwnerLoading ? <InlineLoading description="Searching users" /> : null}
+            itemToString={item =>
+              item ? `${item.first_name} ${item.last_name} (${item.employee_id})` : ''
+            }
+            shouldFilterItem={() => true}
+            onInputChange={value => onOwnerQueryChange(value ?? '')}
+            onChange={({ selectedItem }) => onOwnerSelect(selectedItem as UserRead | null)}
+            selectedItem={selectedOwner}
+          />
+          {isOwnerLoading ? <InlineLoading description="Searching users" /> : null}
           {isSameOwner ? (
             <p className="asset-assign-modal__helper">
               This asset is already assigned to the selected user.

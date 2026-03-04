@@ -26,8 +26,7 @@ export const TicketDetailContainer = () => {
 
   const apiError = error as ApiError | null;
   const satisfactionError = satisfactionQuery.error as ApiError | null;
-  const satisfaction =
-    satisfactionError?.status === 404 ? null : satisfactionQuery.data ?? null;
+  const satisfaction = satisfactionError?.status === 404 ? null : (satisfactionQuery.data ?? null);
   const visibleMessages = useMemo(() => {
     const items = messagesQuery.data?.items ?? [];
     return items.filter(message => !message.is_internal_note);

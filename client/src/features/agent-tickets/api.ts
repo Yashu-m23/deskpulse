@@ -1,5 +1,10 @@
 import { getJson, postJson } from '@/api/http';
-import { addTicketMessage, type TicketMessageCreate, type TicketListResponse, type TicketRead } from '@/api/tickets';
+import {
+  addTicketMessage,
+  type TicketMessageCreate,
+  type TicketListResponse,
+  type TicketRead,
+} from '@/api/tickets';
 import type { Category, Priority, TicketStatus } from '@/api/types';
 
 const buildQuery = (params: Record<string, string | number | undefined | null>) => {

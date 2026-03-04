@@ -16,12 +16,7 @@ export const SatisfactionResponseDrawer = ({
   response,
   onClose,
 }: SatisfactionResponseDrawerProps) => (
-  <ComposedModal
-    open={open}
-    onClose={onClose}
-    size="sm"
-    className="satisfaction-drawer"
-  >
+  <ComposedModal open={open} onClose={onClose} size="sm" className="satisfaction-drawer">
     <ModalHeader title="Satisfaction response" />
     <ModalBody>
       {response ? (

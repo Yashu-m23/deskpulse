@@ -117,11 +117,7 @@ export const assignAsset = (assetId: number, payload: AssetAssign, token: string
   postJson<AssetAssignmentRead, AssetAssign>(`/assets/${assetId}/assign`, payload, token);
 
 export const returnAsset = (assetId: number, token: string) =>
-  postJson<AssetAssignmentRead, Record<string, never>>(
-    `/assets/${assetId}/return`,
-    {},
-    token
-  );
+  postJson<AssetAssignmentRead, Record<string, never>>(`/assets/${assetId}/return`, {}, token);
 
 export const listAssetAssignments = (assetId: number, token: string) =>
   getJson<AssetAssignmentListResponse>(`/assets/${assetId}/assignments`, token);

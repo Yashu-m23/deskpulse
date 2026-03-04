@@ -131,9 +131,7 @@ export const AdminAssetsContainer = () => {
       <AssetCreateModal
         open={isCreateOpen}
         isSubmitting={createMutation.isPending}
-        error={
-          createMutation.error instanceof ApiError ? createMutation.error.message : undefined
-        }
+        error={createMutation.error instanceof ApiError ? createMutation.error.message : undefined}
         onClose={() => setIsCreateOpen(false)}
         onSubmit={payload => {
           createMutation.mutate(payload, {

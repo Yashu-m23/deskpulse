@@ -8,12 +8,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { TicketListView } from '../components';
 import { useTicketsQuery } from '../hooks';
 
-const statusValues: TicketStatus[] = [
-  'ASSIGNED',
-  'IN_PROGRESS',
-  'AWAITING_USER',
-  'RESOLVED',
-];
+const statusValues: TicketStatus[] = ['ASSIGNED', 'IN_PROGRESS', 'AWAITING_USER', 'RESOLVED'];
 const priorityValues: Priority[] = ['P1', 'P2', 'P3', 'P4'];
 const categoryValues: Category[] = ['HARDWARE', 'SOFTWARE', 'NETWORK', 'ACCESS'];
 const pageSizes = [10, 20, 50];

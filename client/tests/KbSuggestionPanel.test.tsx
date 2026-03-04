@@ -21,12 +21,7 @@ const buildArticle = (overrides: Partial<KbArticleRead> = {}): KbArticleRead => 
 
 describe('KbSuggestionPanel', () => {
   it('toggles content visibility for a suggestion', () => {
-    renderWithProviders(
-      <KbSuggestionPanel
-        title="Suggestions"
-        suggestions={[buildArticle()]}
-      />
-    );
+    renderWithProviders(<KbSuggestionPanel title="Suggestions" suggestions={[buildArticle()]} />);
 
     expect(screen.queryByText('Step 1: Open settings.')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'See content' }));
@@ -54,9 +49,10 @@ describe('KbSuggestionPanel', () => {
       throw new Error('Second article row not found');
     }
     fireEvent.click(
-      secondItem.querySelector('button') ?? (() => {
-        throw new Error('Second article button not found');
-      })()
+      secondItem.querySelector('button') ??
+        (() => {
+          throw new Error('Second article button not found');
+        })()
     );
     expect(screen.queryByText('First article')).not.toBeInTheDocument();
     expect(screen.getByText('Second article')).toBeInTheDocument();

@@ -21,9 +21,7 @@ const article = {
 describe('KbArticleCard', () => {
   it('toggles content visibility', () => {
     const onToggle = vi.fn();
-    renderWithProviders(
-      <KbArticleCard article={article} isExpanded={false} onToggle={onToggle} />
-    );
+    renderWithProviders(<KbArticleCard article={article} isExpanded={false} onToggle={onToggle} />);
 
     fireEvent.click(screen.getByRole('button', { name: 'See content' }));
     expect(onToggle).toHaveBeenCalled();

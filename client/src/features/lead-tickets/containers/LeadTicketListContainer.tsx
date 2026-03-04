@@ -101,13 +101,14 @@ export const LeadTicketListContainer = () => {
     });
   }, [tickets, status, priority, category, slaFilter, assigneeFilter, now]);
 
-  const activeSummaryFilter: SummaryFilter = slaFilter === 'BREACHED'
-    ? 'BREACHED'
-    : slaFilter === 'DUE_SOON'
-      ? 'DUE_SOON'
-      : assigneeFilter === 'UNASSIGNED'
-        ? 'UNASSIGNED'
-        : null;
+  const activeSummaryFilter: SummaryFilter =
+    slaFilter === 'BREACHED'
+      ? 'BREACHED'
+      : slaFilter === 'DUE_SOON'
+        ? 'DUE_SOON'
+        : assigneeFilter === 'UNASSIGNED'
+          ? 'UNASSIGNED'
+          : null;
 
   if (!token) {
     return (

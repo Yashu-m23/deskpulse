@@ -1,4 +1,11 @@
-import { Modal, DatePicker, DatePickerInput, TimePicker, TimePickerSelect, SelectItem } from '@carbon/react';
+import {
+  Modal,
+  DatePicker,
+  DatePickerInput,
+  TimePicker,
+  TimePickerSelect,
+  SelectItem,
+} from '@carbon/react';
 import { Dropdown, InlineNotification } from '@/design-system';
 
 import type { TeamAgent } from '../types';
@@ -53,7 +60,9 @@ export const OnCallShiftModal = ({
     secondaryButtonText="Cancel"
     onRequestClose={onClose}
     onRequestSubmit={onSubmit}
-    primaryButtonDisabled={isSubmitting || !selectedAgentId || !startDate || !startTime || !endDate || !endTime}
+    primaryButtonDisabled={
+      isSubmitting || !selectedAgentId || !startDate || !startTime || !endDate || !endTime
+    }
   >
     <div className="on-call-shift-modal">
       <Dropdown
@@ -85,7 +94,11 @@ export const OnCallShiftModal = ({
             value={startDate ?? undefined}
             onChange={dates => onStartDateChange((dates?.[0] as Date) ?? null)}
           >
-            <DatePickerInput id="on-call-start-date" labelText="Start date" placeholder="mm/dd/yyyy" />
+            <DatePickerInput
+              id="on-call-start-date"
+              labelText="Start date"
+              placeholder="mm/dd/yyyy"
+            />
           </DatePicker>
           <TimePicker
             id="on-call-start-time"
