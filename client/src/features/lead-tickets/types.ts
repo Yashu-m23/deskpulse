@@ -1,7 +1,22 @@
 import type { Category, Priority, TicketStatus } from '@/api/types';
-import type { TicketListResponse, TicketMessageRead, TicketRead } from '@/api/tickets';
+import type {
+  TicketAssignmentListResponse,
+  TicketAssignmentWithUserRead,
+  TicketListResponse,
+  TicketMessageRead,
+  TicketRead,
+} from '@/api/tickets';
 
-export type { Category, Priority, TicketStatus, TicketRead, TicketMessageRead, TicketListResponse };
+export type {
+  Category,
+  Priority,
+  TicketStatus,
+  TicketRead,
+  TicketMessageRead,
+  TicketListResponse,
+  TicketAssignmentListResponse,
+  TicketAssignmentWithUserRead,
+};
 
 export type SlaFilter = 'ALL' | 'BREACHED' | 'DUE_SOON';
 

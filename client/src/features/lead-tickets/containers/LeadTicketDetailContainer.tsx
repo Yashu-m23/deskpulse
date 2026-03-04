@@ -9,6 +9,7 @@ import { LeadTicketDetailView } from '../components';
 import {
   useLeadAssignTicketMutation,
   useLeadAgentsQuery,
+  useLeadTicketAssignmentsQuery,
   useLeadTicketMessagesQuery,
   useLeadTicketQuery,
 } from '../hooks';
@@ -23,6 +24,7 @@ export const LeadTicketDetailContainer = () => {
 
   const { data: ticket, isLoading, error } = useLeadTicketQuery(validTicketId);
   const { data: messageData } = useLeadTicketMessagesQuery(validTicketId);
+  const assignmentsQuery = useLeadTicketAssignmentsQuery(validTicketId);
 
   const [isReassignOpen, setIsReassignOpen] = useState(false);
   const [selectedAgentId, setSelectedAgentId] = useState<number | null>(null);
@@ -90,6 +92,9 @@ export const LeadTicketDetailContainer = () => {
       isSubmittingReassign={assignMutation.isPending}
       reassignError={reassignError}
       reassignSuccess={reassignSuccess}
+      assignmentHistory={assignmentsQuery.data?.items ?? []}
+      isLoadingAssignments={assignmentsQuery.isLoading}
+      assignmentError={assignmentsQuery.error ? 'Unable to load assignment history.' : null}
     />
   );
 };

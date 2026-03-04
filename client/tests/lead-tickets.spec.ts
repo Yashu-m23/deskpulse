@@ -64,34 +64,27 @@ test.describe('Lead tickets', () => {
       });
     });
 
-    await page.route(`${API_BASE}/tickets**`, async route => {
+    await page.route(`${API_BASE}/tickets/51/assignments`, async route => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
         body: JSON.stringify({
           items: [
             {
-              id: 51,
-              ticket_number: 'TCK-00051',
-              requester_id: 12,
-              category: 'SOFTWARE',
-              priority: 'P2',
-              status: 'OPEN',
-              assigned_agent_id: null,
-              subject: 'VPN not connecting',
-              description: 'VPN client times out',
-              due_response_at: '2026-03-03T10:00:00Z',
-              due_resolution_at: '2026-03-05T10:00:00Z',
-              first_response_at: null,
-              resolved_at: null,
-              closed_at: null,
-              created_at: '2026-03-03T09:00:00Z',
-              updated_at: '2026-03-03T09:30:00Z',
-              response_breached: false,
-              resolution_breached: false,
+              id: 301,
+              ticket_id: 51,
+              assigned_at: '2026-03-03T09:15:00Z',
+              unassigned_at: null,
+              assigned_to_user: {
+                id: 42,
+                employee_id: 'EMP-0042',
+                first_name: 'Alex',
+                last_name: 'Morgan',
+              },
             },
           ],
           total: 1,
+          limit: 10,
         }),
       });
     });
@@ -131,6 +124,38 @@ test.describe('Lead tickets', () => {
       });
     });
 
+    await page.route(new RegExp(`${API_BASE}/tickets(\\?.*)?$`), async route => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          items: [
+            {
+              id: 51,
+              ticket_number: 'TCK-00051',
+              requester_id: 12,
+              category: 'SOFTWARE',
+              priority: 'P2',
+              status: 'OPEN',
+              assigned_agent_id: null,
+              subject: 'VPN not connecting',
+              description: 'VPN client times out',
+              due_response_at: '2026-03-03T10:00:00Z',
+              due_resolution_at: '2026-03-05T10:00:00Z',
+              first_response_at: null,
+              resolved_at: null,
+              closed_at: null,
+              created_at: '2026-03-03T09:00:00Z',
+              updated_at: '2026-03-03T09:30:00Z',
+              response_breached: false,
+              resolution_breached: false,
+            },
+          ],
+          total: 1,
+        }),
+      });
+    });
+
     await page.route(`${API_BASE}/teams/me/agents`, async route => {
       await route.fulfill({
         status: 200,
@@ -153,6 +178,7 @@ test.describe('Lead tickets', () => {
     await listPage.goto();
     await expect(listPage.heading).toBeVisible();
     await listPage.viewButtons.first().click();
+    await page.waitForURL('**/lead/tickets/51');
 
     const detailPage = new LeadTicketDetailPageModel(page);
     await expect(detailPage.reassignButton).toBeVisible();

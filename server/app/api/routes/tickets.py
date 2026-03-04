@@ -17,6 +17,9 @@ from app.core.schemas import (
     TicketMessageCreate,
     TicketMessageListResponse,
     TicketMessageRead,
+    TicketAssignmentUserRead,
+    TicketAssignmentListResponse,
+    TicketAssignmentWithUserRead,
     TicketRead,
     TicketUpdateStatus,
 )
@@ -215,3 +218,35 @@ def list_messages(
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
     items = [TicketMessageRead.model_validate(message) for message in messages]
     return TicketMessageListResponse(items=items, total=len(items))
+
+
+@router.get("/{ticket_id}/assignments", response_model=TicketAssignmentListResponse)
+def list_assignments(
+    ticket_id: int,
+    db: Session = Depends(get_db),
+    auth_context: AuthContext = Depends(require_roles(Role.TEAM_LEAD)),
+) -> TicketAssignmentListResponse:
+    try:
+        assignments, total = ticket_service.list_ticket_assignments(
+            db, ticket_id, auth_context=auth_context
+        )
+    except ticket_service.TicketNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except ticket_service.TicketAccessDeniedError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
+    items = [
+        TicketAssignmentWithUserRead(
+            id=assignment.id,
+            ticket_id=assignment.ticket_id,
+            assigned_at=assignment.assigned_at,
+            unassigned_at=assignment.unassigned_at,
+            assigned_to_user=TicketAssignmentUserRead(
+                id=user.id,
+                employee_id=user.employee_id,
+                first_name=user.first_name,
+                last_name=user.last_name,
+            ),
+        )
+        for assignment, user in assignments
+    ]
+    return TicketAssignmentListResponse(items=items, total=total, limit=10)
