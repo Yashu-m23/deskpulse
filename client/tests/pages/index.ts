@@ -4,5 +4,8 @@ export { AgentTicketsPageModel } from './AgentTicketsPageModel';
 export { EmployeeTicketCreatePageModel } from './EmployeeTicketCreatePageModel';
 export { EmployeeTicketDetailPageModel } from './EmployeeTicketDetailPageModel';
 export { EmployeeTicketsPageModel } from './EmployeeTicketsPageModel';
+export { LeadTicketsPageModel } from './LeadTicketsPageModel';
+export { LeadTicketDetailPageModel } from './LeadTicketDetailPageModel';
+export { LeadOnCallPageModel } from './LeadOnCallPageModel';
 export { ShowcasePageModel } from './ShowcasePageModel';
 export { SignInPageModel } from './SignInPageModel';

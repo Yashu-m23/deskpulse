@@ -1,0 +1,28 @@
+.lead-ticket-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-06);
+}
+
+.lead-ticket-list__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.lead-ticket-list__eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+}
+
+.lead-ticket-list__subtitle {
+  color: var(--color-text-secondary);
+}
+
+.lead-ticket-list__filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--spacing-04);
+}

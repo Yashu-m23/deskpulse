@@ -6,7 +6,7 @@ export default defineConfig({
   ...baseConfig,
   test: {
     ...(baseConfig as { test?: Record<string, unknown> }).test,
-    include: ['src/**/*.integration.test.{ts,tsx}'],
+    include: ['src/**/*.integration.test.{ts,tsx}', 'tests/**/*.integration.test.{ts,tsx}'],
     passWithNoTests: true,
   },
 });

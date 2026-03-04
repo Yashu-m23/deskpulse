@@ -1,0 +1,22 @@
+.on-call-schedule {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-06);
+}
+
+.on-call-schedule__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.on-call-schedule__eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+}
+
+.on-call-schedule__subtitle {
+  color: var(--color-text-secondary);
+}

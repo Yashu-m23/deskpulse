@@ -1,0 +1,44 @@
+.lead-summary-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--spacing-05);
+}
+
+.lead-summary-cards__button {
+  border: none;
+  background: none;
+  padding: 0;
+  text-align: left;
+}
+
+.lead-summary-cards__button:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 2px;
+}
+
+.lead-summary-cards__tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-03);
+  border: 1px solid var(--color-border);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.lead-summary-cards__button--active .lead-summary-cards__tile {
+  border-color: var(--color-brand-primary);
+  box-shadow: 0 0 0 1px var(--color-brand-primary);
+}
+
+.lead-summary-cards__tile-header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-03);
+  color: var(--color-text-secondary);
+  font-weight: 600;
+}
+
+.lead-summary-cards__tile-count {
+  font-size: 2rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}

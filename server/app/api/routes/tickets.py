@@ -135,16 +135,12 @@ def assign_ticket(
     db: Session = Depends(get_db),
     auth_context: AuthContext = Depends(require_roles(Role.TEAM_LEAD, Role.IT_ADMIN)),
 ) -> TicketRead:
-    if payload.assigned_by != auth_context.user_id:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="Assigned_by must be the caller"
-        )
     try:
         ticket = ticket_service.assign_ticket(
             db,
             ticket_id=ticket_id,
             assigned_agent_id=payload.assigned_agent_id,
-            assigned_by=payload.assigned_by,
+            assigned_by=auth_context.user_id,
             auth_context=auth_context,
         )
         automation.cancel_ticket_workflows(ticket.id, ["p1-auto-assign"])

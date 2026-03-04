@@ -1,0 +1,15 @@
+.lead-reassign-modal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-05);
+}
+
+.lead-reassign-modal__current {
+  color: var(--color-text-secondary);
+  font-size: 0.95rem;
+}
+
+.lead-reassign-modal__current span {
+  color: var(--color-text-primary);
+  font-weight: 600;
+}

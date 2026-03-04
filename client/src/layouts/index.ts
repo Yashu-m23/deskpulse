@@ -1,1 +1,3 @@
-// Placeholder: implement client/src/layouts/index.ts
+export { AgentLayout } from './AgentLayout';
+export { EmployeeLayout } from './EmployeeLayout';
+export { LeadLayout } from './LeadLayout';
