@@ -19,6 +19,26 @@ export interface KbArticleSuggestResponse {
   total: number;
 }
 
+export interface KbArticleListResponse {
+  items: KbArticleRead[];
+  total: number;
+}
+
+export const listKbArticles = (
+  params: { category?: Category; is_published?: boolean },
+  token: string
+) => {
+  const search = new URLSearchParams();
+  if (params.category) {
+    search.set('category', params.category);
+  }
+  if (params.is_published !== undefined) {
+    search.set('is_published', String(params.is_published));
+  }
+  const query = search.toString();
+  return getJson<KbArticleListResponse>(`/kb-articles${query ? `?${query}` : ''}`, token);
+};
+
 export const suggestKbArticles = (
   params: { query: string; category?: Category },
   token: string

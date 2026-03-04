@@ -1,0 +1,25 @@
+.kb-article-card {
+  display: grid;
+  gap: var(--spacing-03);
+  padding: var(--spacing-05);
+}
+
+.kb-article-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--spacing-04);
+}
+
+.kb-article-card__header h3 {
+  margin: 0 0 var(--spacing-02) 0;
+}
+
+.kb-article-card__content {
+  border: 1px dashed var(--color-border);
+  background: var(--color-surface-alt, #f4f4f4);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-04);
+  white-space: pre-wrap;
+  font-size: 0.875rem;
+}

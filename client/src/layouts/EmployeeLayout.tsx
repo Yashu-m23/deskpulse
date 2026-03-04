@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { NavLink, Outlet, useLocation, Navigate } from 'react-router-dom';
 import { Content, Header, HeaderName, SideNav, SideNavItems, SideNavLink } from '@carbon/react';
-import { Add, Ticket } from '@carbon/icons-react';
+import { Add, Book, Ticket } from '@carbon/icons-react';
 
 import { useAuthStore } from '@/stores/authStore';
 
@@ -10,6 +10,7 @@ import './EmployeeLayout.scss';
 const NAV_ITEMS = [
   { label: 'My tickets', to: '/employee/tickets', icon: Ticket },
   { label: 'New ticket', to: '/employee/tickets/new', icon: Add },
+  { label: 'Knowledge Base', to: '/employee/kb', icon: Book },
 ];
 
 export const EmployeeLayout = () => {

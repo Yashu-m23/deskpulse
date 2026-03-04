@@ -8,6 +8,7 @@ import {
   Demo,
   AgentTicketDetail,
   AgentTickets,
+  EmployeeKb,
   EmployeeTicketCreate,
   EmployeeTicketDetail,
   EmployeeTickets,
@@ -36,6 +37,7 @@ export const AppRoutes = () => (
       <Route path="tickets" element={<EmployeeTickets />} />
       <Route path="tickets/new" element={<EmployeeTicketCreate />} />
       <Route path="tickets/:ticketId" element={<EmployeeTicketDetail />} />
+      <Route path="kb" element={<EmployeeKb />} />
     </Route>
     <Route path="/agent" element={<AgentLayout />}>
       <Route index element={<AgentTickets />} />

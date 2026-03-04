@@ -4,6 +4,7 @@ export { Demo } from './Demo';
 export { EmployeeTicketCreate } from './EmployeeTicketCreate';
 export { EmployeeTicketDetail } from './EmployeeTicketDetail';
 export { EmployeeTickets } from './EmployeeTickets';
+export { EmployeeKb } from './EmployeeKb';
 export { Home } from './Home';
 export { Showcase } from './Showcase';
 export { SignIn } from './SignIn';
