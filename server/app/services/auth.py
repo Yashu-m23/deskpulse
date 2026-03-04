@@ -36,6 +36,14 @@ def validate_active_role(stored_role: Role, active_role: Role) -> None:
     _validate_active_role(stored_role, active_role)
 
 
+def _derive_allowed_roles(stored_role: Role) -> list[Role]:
+    if stored_role == Role.EMPLOYEE:
+        return [Role.EMPLOYEE]
+    # Keep order stable: EMPLOYEE first, elevated role second.
+    # This is intentionally simple and can be expanded to multi-role users later.
+    return [Role.EMPLOYEE, stored_role]
+
+
 def authenticate_user(db: Session, email: str, password: str) -> User:
     user = db.query(User).filter(User.email == email).first()
     if user is None or not user.is_active:
@@ -89,4 +97,7 @@ def get_current_user_context(db: Session, token: str) -> AuthContext:
         email=user.email,
         stored_role=user.role,
         active_role=claims.active_role,
+        allowed_roles=_derive_allowed_roles(user.role),
+        first_name=user.first_name,
+        last_name=user.last_name,
     )

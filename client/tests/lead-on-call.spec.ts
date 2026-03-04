@@ -24,6 +24,9 @@ const mockAuthMe = async (page: Page) => {
         email: 'lead@company.com',
         stored_role: 'TEAM_LEAD',
         active_role: 'TEAM_LEAD',
+        allowed_roles: ['EMPLOYEE', 'TEAM_LEAD'],
+        first_name: 'Terry',
+        last_name: 'Lead',
       }),
     });
   });

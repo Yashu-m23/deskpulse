@@ -30,6 +30,9 @@ class AuthContext(BaseModel):
     email: str
     stored_role: Role
     active_role: Role
+    allowed_roles: list[Role]
+    first_name: str
+    last_name: str
 
 
 def decode_token(token: str) -> TokenClaims:

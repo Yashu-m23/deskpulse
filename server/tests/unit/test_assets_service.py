@@ -32,6 +32,9 @@ def _make_admin() -> AuthContext:
         email="admin@example.com",
         stored_role=Role.IT_ADMIN,
         active_role=Role.IT_ADMIN,
+        allowed_roles=[Role.EMPLOYEE, Role.IT_ADMIN],
+        first_name="Test",
+        last_name="Admin",
     )
 
 

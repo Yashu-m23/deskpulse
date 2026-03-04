@@ -1,7 +1,16 @@
 import { useMemo } from 'react';
-import { NavLink, Outlet, useLocation, Navigate } from 'react-router-dom';
-import { Content, Header, HeaderName, SideNav, SideNavItems, SideNavLink } from '@carbon/react';
-import { Add, Book, Ticket } from '@carbon/icons-react';
+import { NavLink, Outlet, useLocation, Navigate, useNavigate } from 'react-router-dom';
+import {
+  Content,
+  Header,
+  HeaderGlobalAction,
+  HeaderGlobalBar,
+  HeaderName,
+  SideNav,
+  SideNavItems,
+  SideNavLink,
+} from '@carbon/react';
+import { Add, Book, Ticket, UserAvatar } from '@carbon/icons-react';
 
 import { useAuthStore } from '@/stores/authStore';
 
@@ -15,6 +24,7 @@ const NAV_ITEMS = [
 
 export const EmployeeLayout = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const activeRole = useAuthStore(state => state.activeRole);
   const token = useAuthStore(state => state.token);
 
@@ -38,6 +48,15 @@ export const EmployeeLayout = () => {
         <HeaderName prefix="" href="/">
           DeskPulse
         </HeaderName>
+        <HeaderGlobalBar>
+          <HeaderGlobalAction
+            aria-label="Profile"
+            onClick={() => navigate('/profile')}
+            tooltipAlignment="end"
+          >
+            <UserAvatar size={24} />
+          </HeaderGlobalAction>
+        </HeaderGlobalBar>
       </Header>
 
       <SideNav aria-label="Employee navigation" expanded>

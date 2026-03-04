@@ -75,6 +75,9 @@ def test_create_shift_rejects_overlap():
             email="lead@example.com",
             stored_role=Role.TEAM_LEAD,
             active_role=Role.TEAM_LEAD,
+            allowed_roles=[Role.EMPLOYEE, Role.TEAM_LEAD],
+            first_name="Test",
+            last_name="Lead",
         )
 
         payload = OnCallShiftCreate(

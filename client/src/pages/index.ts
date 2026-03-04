@@ -10,6 +10,7 @@ export { Showcase } from './Showcase';
 export { SignIn } from './SignIn';
 export { SignUp } from './SignUp';
 export { SignUpSuccess } from './SignUpSuccess';
+export { Profile } from './Profile';
 export { LeadTickets } from './LeadTickets';
 export { LeadTicketDetail } from './LeadTicketDetail';
 export { LeadOnCall } from './LeadOnCall';

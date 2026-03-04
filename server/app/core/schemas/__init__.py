@@ -65,6 +65,19 @@ class AuthMeResponse(BaseModel):
     email: str
     stored_role: Role
     active_role: Role
+    allowed_roles: list[Role]
+    first_name: str
+    last_name: str
+
+
+class SwitchRoleRequest(BaseModel):
+    active_role: Role
+
+
+class SwitchRoleResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    active_role: Role
 
 
 class AdUserRead(BaseModel):

@@ -13,6 +13,7 @@ def _alembic_config(repo_root: Path, db_url: str) -> Config:
     os.environ["DATABASE_URL"] = db_url
     get_settings.cache_clear()
     cfg = Config(str(repo_root / "alembic.ini"))
+    cfg.set_main_option("script_location", str(repo_root / "app" / "db" / "migrations"))
     cfg.set_main_option("sqlalchemy.url", db_url)
     return cfg
 

@@ -22,9 +22,25 @@ export interface AuthMeResponse {
   email: string;
   stored_role: Role;
   active_role: Role;
+  allowed_roles: Role[];
+  first_name: string;
+  last_name: string;
+}
+
+export interface SwitchRoleRequest {
+  active_role: Role;
+}
+
+export interface SwitchRoleResponse {
+  access_token: string;
+  token_type: 'bearer';
+  active_role: Role;
 }
 
 export const login = (payload: LoginRequest) =>
   postJson<LoginResponse, LoginRequest>('/auth/login', payload);
 
 export const fetchMe = (token: string) => getJson<AuthMeResponse>('/auth/me', token);
+
+export const switchRole = (payload: SwitchRoleRequest, token: string) =>
+  postJson<SwitchRoleResponse, SwitchRoleRequest>('/auth/switch-role', payload, token);
