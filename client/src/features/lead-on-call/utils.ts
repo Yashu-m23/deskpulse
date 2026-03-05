@@ -35,7 +35,14 @@ export const buildIsoFromLocal = (date: Date | null, time: string | null) => {
   if (!Number.isFinite(hours) || !Number.isFinite(minutes)) {
     return null;
   }
-  const local = new Date(date.getFullYear(), date.getMonth(), date.getDate(), hours, minutes);
+  // DatePicker can supply a Date at UTC midnight; use UTC parts to preserve the chosen calendar day.
+  const local = new Date(
+    date.getUTCFullYear(),
+    date.getUTCMonth(),
+    date.getUTCDate(),
+    hours,
+    minutes
+  );
   if (Number.isNaN(local.getTime())) {
     return null;
   }
